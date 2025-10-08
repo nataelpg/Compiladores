@@ -16,35 +16,43 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 
 [ \t] {/*ignorar espacos em branco, incluindo tabs*/}
 
-"program"  { return PROGRAM; }
-"var"      { return VAR; }
-"integer"    { return INTEIRO; }
-"real"       { return REAL; }
-"function" { return FUNCTION; }
-"procedure" { return PROCEDURE; }
-"begin"    { return BEGIN_TOKEN; }
-"end"      { return END; }
-"if"       { return IF; }
-"then"     { return THEN; }
-"else"     { return ELSE; }
-"while"    { return WHILE; }
-"do"       { return DO; }
-"("       { return ABRE_PARENTESES; }
-")"       { return FECHA_PARENTESES; }
-"."       { return PONTO_FINAL; }
-";"       { return PONTO_VIRGULA; }
-","       { return VIRGULA; }
-":"       { return DOIS_PONTOS; }
+[ \n]       { } // incrementar o número da linha
 
-{NUM} {yylval.valor = atoi(yytext); return NUM; }
-{ID}  { yylval.nome = strdup(yytext); return ID; }
+"program"  { printf("TOKEN: PROGRAM\n"); return PROGRAM; }
+"var"      { printf("TOKEN: VAR\n"); return VAR; }
+"integer"  { printf("TOKEN: INTEIRO\n"); return INTEIRO; }
+"real"     { printf("TOKEN: REAL\n"); return REAL; }
+"function" { printf("TOKEN: FUNCTION\n"); return FUNCTION; }
+"procedure" { printf("TOKEN: PROCEDURE\n"); return PROCEDURE; }
+"begin"    { printf("TOKEN: BEGIN_TOKEN\n"); return BEGIN_TOKEN; }
+"end"      { printf("TOKEN: END\n"); return END; }
+"if"       { printf("TOKEN: IF\n"); return IF; }
+"then"     { printf("TOKEN: THEN\n"); return THEN; }
+"else"     { printf("TOKEN: ELSE\n"); return ELSE; }
+"while"    { printf("TOKEN: WHILE\n"); return WHILE; }
+"do"       { printf("TOKEN: DO\n"); return DO; }
 
-":="      { return ATRIBUICAO; }
-"+"       { return MAIS; }
-"-"       { return MENOS; }
-"*"       { return OPERADOR_MULTIPLICATIVO; }
-"="       { return OPERADOR_RELACIONAL; }
-"or"      { return OR; }
+"("        { printf("TOKEN: ABRE_PARENTESES\n"); return ABRE_PARENTESES; }
+")"        { printf("TOKEN: FECHA_PARENTESES\n"); return FECHA_PARENTESES; }
+"."        { printf("TOKEN: PONTO_FINAL\n"); return PONTO_FINAL; }
+";"        { printf("TOKEN: PONTO_VIRGULA\n"); return PONTO_VIRGULA; }
+","        { printf("TOKEN: VIRGULA\n"); return VIRGULA; }
+
+{NUM}     { printf("TOKEN: NUM (%s)\n", yytext); yylval = atoi(yytext); return NUM; }
+{ID}      { printf("TOKEN: ID (%s)\n", yytext); yytext = strdup(yytext); return ID; }
+
+":="      { printf("TOKEN: OPERADOR_ATRIBUICAO\n"); return OPERADOR_ATRIBUICAO; }
+":"        { printf("TOKEN: DOIS_PONTOS\n"); return DOIS_PONTOS; }
+"+"       { printf("TOKEN: MAIS\n"); return MAIS; }
+"-"       { printf("TOKEN: MENOS\n"); return MENOS; }
+"*"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"="       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"<>"      { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"<"       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"<="      { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+">"       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+">="      { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"or"      { printf("TOKEN: OR\n"); return OR; }
 
 
 %%
