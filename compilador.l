@@ -9,13 +9,12 @@
 %}
 
 /* Aqui podemos definir os macros para simplificar as expressões regulares*/
-NUM     [0-9]+
+NUM     [0-9]+(.[0-9]+)?([Ee][+-]?{digitos})?
 ID      [a-zA-Z_][a-zA-Z0-9_]*
 
 %%
 
 [ \t] {/*ignorar espacos em branco, incluindo tabs*/}
-
 [ \n]       { } // incrementar o número da linha
 
 "program"  { printf("TOKEN: PROGRAM\n"); return PROGRAM; }
@@ -46,6 +45,10 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 "+"       { printf("TOKEN: MAIS\n"); return MAIS; }
 "-"       { printf("TOKEN: MENOS\n"); return MENOS; }
 "*"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"div"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"mod"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"and"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"/"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
 "="       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
 "<>"      { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
 "<"       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
