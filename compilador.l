@@ -2,6 +2,7 @@
 
 %{
 
+#include "tabela_simbolos.h"
 #include "compilador.tab.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,11 +19,12 @@ int VERBOSE = 0;
 digitos [0-9]+
 NUM     [0-9]+(.[0-9]+)?([Ee][+-]?{digitos})?
 ID      [a-zA-Z_][a-zA-Z0-9_]*
+REAL    {digitos}\.{digitos}([Ee][+-]?{digitos})?
 
 %%
 
-[ \t]           { } // ignorar espaços e tabulações
-[ \n]           { } // incrementar o número da linha
+[ \t]           { }
+[ \n]           { } 
 
 "program"       { PRINT_VERBOSE("TOKEN: PROGRAM\n"); return PROGRAM; }
 "var"           { PRINT_VERBOSE("TOKEN: VAR\n"); return VAR; }
@@ -59,8 +61,9 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 ">="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
 "or"            { PRINT_VERBOSE("TOKEN: OR\n"); return OR; }
 
-{NUM}           { PRINT_VERBOSE("TOKEN: NUM (%s)\n", yytext); yylval = atoi(yytext); return NUM; }
-{ID}            { PRINT_VERBOSE("TOKEN: ID (%s)\n", yytext); yytext = strdup(yytext); return ID; }
+{NUM}           { PRINT_VERBOSE("TOKEN: NUM (%s)\n", yytext); yylval.int_val = atoi(yytext); return NUM; }
+{REAL}          { PRINT_VERBOSE("TOKEN: REAL (%s)\n", yytext); yylval.real_val = atof(yytext); return NUM; }
+{ID}            { PRINT_VERBOSE("TOKEN: ID (%s)\n", yytext); yylval.str = strdup(yytext); return ID; }
 
 
 %%

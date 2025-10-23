@@ -8,22 +8,35 @@ extern FILE *yyin;
 extern int yylineno;
 void yyerror(const char *s);
 simbolo_t *tabela[TABLE_SIZE];
+int escopo_atual = 0;
 
 %}
 
 // Faz com que os erros sintaticos sejam bem detalhados
 %define parse.error detailed
 
+%union {
+    int int_val;
+    double real_val;
+    char* str;
+    TipoValor tipo_valor;
+    lista_simbolos_t* lista_simbolos;
+}
 
 // Lista de TOKENS da gramatica. No caso, apenas simbolos terminais
 %token PROGRAM VAR 
 %token INTEIRO REAL
 %token FUNCTION PROCEDURE BEGIN_TOKEN END 
 %token IF THEN ELSE WHILE DO 
-%token NUM ID OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL MAIS MENOS OR OPERADOR_MULTIPLICATIVO
+%token NUM OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL MAIS MENOS OR OPERADOR_MULTIPLICATIVO
 %token ABRE_PARENTESES FECHA_PARENTESES
 %token PONTO_FINAL PONTO_VIRGULA VIRGULA DOIS_PONTOS
 
+%token <str> ID
+%token <num_val> INT_VAL
+%token <real_val> REAL_VAL
+
+%type <tipo_valor> TIPO
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
@@ -37,31 +50,31 @@ PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES P
         PONTO_FINAL
         ;
 
-LISTA_DE_IDENTIFICADORES: ID 
-                        | LISTA_DE_IDENTIFICADORES VIRGULA ID 
+LISTA_DE_IDENTIFICADORES: ID
+                        | LISTA_DE_IDENTIFICADORES VIRGULA ID
                         ;
 
-DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA 
-           | /* empty */ 
+DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA
+           |
            ;
 
-TIPO: INTEIRO
-    | REAL 
+TIPO: INTEIRO   {$$ = T_INTEIRO;}
+    | REAL      {$$ = T_REAL;}
     ;
 
 DECLARACOES_DE_SUBPROGRAMAS: DECLARACOES_DE_SUBPROGRAMAS DECLARACAO_DE_SUBPROGRAMA PONTO_VIRGULA
-                           | /* empty */
+                           |
                            ;
 
 DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOSTO 
                          ;
 
-CABECALHO_DE_SUBPROGRAMA: FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
-                        | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA 
+CABECALHO_DE_SUBPROGRAMA: FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA { inserir_simbolo($2, $5, T_FUNCAO, tabela); }
+                        | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA { inserir_simbolo($2, T_VAZIO, T_PROCEDIMENTO, tabela); }
                         ;
 
 ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES
-          | /* empty */
+          |
           ;
 
 LISTA_DE_PARAMETROS: LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO 
@@ -74,7 +87,7 @@ ENUNCIADO_COMPOSTO: BEGIN_TOKEN ENUNCIADOS_OPCIONAIS END
                   ;
 
 ENUNCIADOS_OPCIONAIS: LISTA_DE_ENUNCIADOS
-                    | /* empty */
+                    |
                     ;
 
 LISTA_DE_ENUNCIADOS: ENUNCIADO

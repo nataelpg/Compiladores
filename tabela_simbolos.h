@@ -6,7 +6,7 @@
 #include <stdio.h>
 
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
-typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO} TipoSimbolo;
+typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
 
 #define TABLE_SIZE 1009
 
@@ -15,11 +15,26 @@ typedef struct simbolo {
     TipoValor tipoValor;
     TipoSimbolo tipoSimbolo;
     struct simbolo *proximo;
+    int escopo;
 } simbolo_t;
+
+typedef struct lista_args {
+    TipoValor tipo_valor;
+    struct lista_args * proximo;
+} lista_args_t;
+
+typedef struct lista_simbolos{
+    struct simbolo * simbolo;
+    struct lista_simbolos * proximo;
+} lista_simbolos_t;
 
 int hash(char *nome);
 simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela);
 simbolo_t *inserir_simbolo(char *nome, TipoValor tipoValor, TipoSimbolo tipoSimbolo, simbolo_t **tabela);
 void imprimir_tabela(simbolo_t **tabela);
+
+lista_simbolos_t *insere_lista_simbolos(lista_simbolos_t * lista, simbolo_t *simbolo);
+void atualiza_tipo_simbolos(lista_simbolos_t *lista, TipoValor tipoValor);
+simbolo_t *insere_simbolos_ts(simbolo_t *ts, lista_simbolos_t * lista);
 
 #endif
