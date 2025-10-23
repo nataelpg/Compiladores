@@ -1,61 +1,66 @@
 %option yylineno 
 
 %{
-// cabeçalho do arquivo
-// bloco util para incluir bibliotecas padrão e definir variaveis globais 
 
-#include "compilador.tab.h" // para utilizar os TOKENS criados pelo BISON
+#include "compilador.tab.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+
+int VERBOSE = 0;
+
+#define PRINT_VERBOSE(...) \
+    do { if (VERBOSE) printf(__VA_ARGS__); } while (0)
 
 %}
 
-/* Aqui podemos definir os macros para simplificar as expressões regulares*/
+digitos [0-9]+
 NUM     [0-9]+(.[0-9]+)?([Ee][+-]?{digitos})?
 ID      [a-zA-Z_][a-zA-Z0-9_]*
 
 %%
 
-[ \t] {/*ignorar espacos em branco, incluindo tabs*/}
-[ \n]       { } // incrementar o número da linha
+[ \t]           { } // ignorar espaços e tabulações
+[ \n]           { } // incrementar o número da linha
 
-"program"  { printf("TOKEN: PROGRAM\n"); return PROGRAM; }
-"var"      { printf("TOKEN: VAR\n"); return VAR; }
-"integer"  { printf("TOKEN: INTEIRO\n"); return INTEIRO; }
-"real"     { printf("TOKEN: REAL\n"); return REAL; }
-"function" { printf("TOKEN: FUNCTION\n"); return FUNCTION; }
-"procedure" { printf("TOKEN: PROCEDURE\n"); return PROCEDURE; }
-"begin"    { printf("TOKEN: BEGIN_TOKEN\n"); return BEGIN_TOKEN; }
-"end"      { printf("TOKEN: END\n"); return END; }
-"if"       { printf("TOKEN: IF\n"); return IF; }
-"then"     { printf("TOKEN: THEN\n"); return THEN; }
-"else"     { printf("TOKEN: ELSE\n"); return ELSE; }
-"while"    { printf("TOKEN: WHILE\n"); return WHILE; }
-"do"       { printf("TOKEN: DO\n"); return DO; }
+"program"       { PRINT_VERBOSE("TOKEN: PROGRAM\n"); return PROGRAM; }
+"var"           { PRINT_VERBOSE("TOKEN: VAR\n"); return VAR; }
+"integer"       { PRINT_VERBOSE("TOKEN: INTEIRO\n"); return INTEIRO; }
+"real"          { PRINT_VERBOSE("TOKEN: REAL\n"); return REAL; }
+"function"      { PRINT_VERBOSE("TOKEN: FUNCTION\n"); return FUNCTION; }
+"procedure"     { PRINT_VERBOSE("TOKEN: PROCEDURE\n"); return PROCEDURE; }
+"begin"         { PRINT_VERBOSE("TOKEN: BEGIN_TOKEN\n"); return BEGIN_TOKEN; }
+"end"           { PRINT_VERBOSE("TOKEN: END\n"); return END; }
+"if"            { PRINT_VERBOSE("TOKEN: IF\n"); return IF; }
+"then"          { PRINT_VERBOSE("TOKEN: THEN\n"); return THEN; }
+"else"          { PRINT_VERBOSE("TOKEN: ELSE\n"); return ELSE; }
+"while"         { PRINT_VERBOSE("TOKEN: WHILE\n"); return WHILE; }
+"do"            { PRINT_VERBOSE("TOKEN: DO\n"); return DO; }
+"("             { PRINT_VERBOSE("TOKEN: ABRE_PARENTESES\n"); return ABRE_PARENTESES; }
+")"             { PRINT_VERBOSE("TOKEN: FECHA_PARENTESES\n"); return FECHA_PARENTESES; }
+"."             { PRINT_VERBOSE("TOKEN: PONTO_FINAL\n"); return PONTO_FINAL; }
+";"             { PRINT_VERBOSE("TOKEN: PONTO_VIRGULA\n"); return PONTO_VIRGULA; }
+","             { PRINT_VERBOSE("TOKEN: VIRGULA\n"); return VIRGULA; }
+":="            { PRINT_VERBOSE("TOKEN: OPERADOR_ATRIBUICAO\n"); return OPERADOR_ATRIBUICAO; }
+":"             { PRINT_VERBOSE("TOKEN: DOIS_PONTOS\n"); return DOIS_PONTOS; }
+"+"             { PRINT_VERBOSE("TOKEN: MAIS\n"); return MAIS; }
+"-"             { PRINT_VERBOSE("TOKEN: MENOS\n"); return MENOS; }
+"*"             { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"div"           { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"mod"           { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"and"           { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"/"             { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
+"="             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"<>"            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"<"             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"<="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+">"             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+">="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"or"            { PRINT_VERBOSE("TOKEN: OR\n"); return OR; }
 
-"("        { printf("TOKEN: ABRE_PARENTESES\n"); return ABRE_PARENTESES; }
-")"        { printf("TOKEN: FECHA_PARENTESES\n"); return FECHA_PARENTESES; }
-"."        { printf("TOKEN: PONTO_FINAL\n"); return PONTO_FINAL; }
-";"        { printf("TOKEN: PONTO_VIRGULA\n"); return PONTO_VIRGULA; }
-","        { printf("TOKEN: VIRGULA\n"); return VIRGULA; }
-
-{NUM}     { printf("TOKEN: NUM (%s)\n", yytext); yylval = atoi(yytext); return NUM; }
-{ID}      { printf("TOKEN: ID (%s)\n", yytext); yytext = strdup(yytext); return ID; }
-
-":="      { printf("TOKEN: OPERADOR_ATRIBUICAO\n"); return OPERADOR_ATRIBUICAO; }
-":"        { printf("TOKEN: DOIS_PONTOS\n"); return DOIS_PONTOS; }
-"+"       { printf("TOKEN: MAIS\n"); return MAIS; }
-"-"       { printf("TOKEN: MENOS\n"); return MENOS; }
-"*"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
-"div"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
-"mod"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
-"and"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
-"/"       { printf("TOKEN: OPERADOR_MULTIPLICATIVO\n"); return OPERADOR_MULTIPLICATIVO; }
-"="       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-"<>"      { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-"<"       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-"<="      { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-">"       { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-">="      { printf("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-"or"      { printf("TOKEN: OR\n"); return OR; }
+{NUM}           { PRINT_VERBOSE("TOKEN: NUM (%s)\n", yytext); yylval = atoi(yytext); return NUM; }
+{ID}            { PRINT_VERBOSE("TOKEN: ID (%s)\n", yytext); yytext = strdup(yytext); return ID; }
 
 
 %%

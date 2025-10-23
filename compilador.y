@@ -1,12 +1,13 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include "tabela_simbolos.h"
 
-// 
 int yylex();
 extern FILE *yyin;
 extern int yylineno;
 void yyerror(const char *s);
+simbolo_t *tabela[TABLE_SIZE];
 
 %}
 
@@ -87,7 +88,7 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
          | WHILE EXPRESSAO DO ENUNCIADO 
          ;
 
-VARIAVEL: ID 
+VARIAVEL: ID
         ;
 
 CHAMADA_DE_PROCEDIMENTO: ID
@@ -126,13 +127,17 @@ SINAL: MAIS
 %%
 
 int main(int argc, char ** argv) {
+    for (int i = 0; i < TABLE_SIZE; i++)
+        tabela[i] = NULL;
+
     if (argc == 2) {
         yyin = fopen(argv[1], "r");
         yylineno=1;
         yyparse();
     } else {
         fprintf(stderr, "Arquivo de entrada nao foi fornecido\n");
-    }    
+    }
+    imprimir_tabela(tabela);
     return 0;
 }
 
