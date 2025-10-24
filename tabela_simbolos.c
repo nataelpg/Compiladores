@@ -45,7 +45,7 @@ void imprimir_tabela(simbolo_t **tabela) {
 
 // --------------------------------------------------
 
-lista_simbolos_t * insere_lista_simbolo(lista_simbolos_t * lista, simbolo_t * simbolo){
+lista_simbolos_t * insere_lista_simbolos(lista_simbolos_t * lista, simbolo_t * simbolo){
     lista_simbolos_t *aux, *novo = malloc(sizeof(lista_simbolos_t));
     novo->simbolo = simbolo;
     novo->proximo = NULL;
@@ -60,26 +60,35 @@ lista_simbolos_t * insere_lista_simbolo(lista_simbolos_t * lista, simbolo_t * si
 }
 
 simbolo_t *novo_simbolo3(char *nome, TipoSimbolo tipoSimbolo, int escopo){
-    struct simbolo * novo = malloc(sizeof(struct simbolo));
+    simbolo_t * novo = malloc(sizeof(simbolo_t));
     novo->nome = nome;
     novo->tipoSimbolo = tipoSimbolo;
     novo->escopo = escopo;
     return novo;
 }
 
-// void atualiza_tipo_simbolos(lista_simbolos_t * lista, TipoValor tipoValor){
-//     while(lista != NULL){
-//         lista->simbolo->tipoValor = tipoValor;
-//         lista = lista->proximo;
-//     }
-// }
+void atualiza_tipo_simbolos(lista_simbolos_t * lista, TipoValor tipoValor){
+    while(lista != NULL){
+        lista->simbolo->tipoValor = tipoValor;
+        lista = lista->proximo;
+    }
+}
 
-// simbolo_t *insere_simbolos_ts(simbolo_t *ts, lista_simbolos_t * lista) {
-//     lista_simbolos_t * aux = lista;
-//     while(aux != NULL){
-//         ts = inserir_simbolo(aux->simbolo->nome , aux->simbolo->nome, aux->simbolo->tipoValor, aux->simbolo->tipoSimbolo);
-//         aux = aux->proximo;
-//     }
-//     free_lista_simbolo(lista);
-//     return ts;
-// }
+void free_lista_simbolo(lista_simbolos_t * lista){
+    lista_simbolos_t * aux;
+    while(lista != NULL){
+        aux = lista;
+        lista = lista->proximo;
+        free(aux);
+    }
+}
+
+void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista) {
+    lista_simbolos_t * aux = lista;
+    while(aux != NULL){
+        inserir_simbolo(aux->simbolo->nome , aux->simbolo->tipoValor, aux->simbolo->tipoSimbolo, ts);
+        aux = aux->proximo;
+    }
+    free_lista_simbolo(lista);
+    return;
+}

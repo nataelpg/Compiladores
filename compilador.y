@@ -37,26 +37,28 @@ int escopo_atual = 0;
 %token <real_val> REAL_VAL
 
 %type <tipo_valor> TIPO
+%type <lista_simbolos> LISTA_DE_IDENTIFICADORES
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
 
 %%
 
-PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES PONTO_VIRGULA
+PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES PONTO_VIRGULA {insere_simbolos_ts(tabela, $4); imprimir_tabela(tabela); }
         DECLARACOES 
         DECLARACOES_DE_SUBPROGRAMAS 
         ENUNCIADO_COMPOSTO 
         PONTO_FINAL
         ;
 
-LISTA_DE_IDENTIFICADORES: ID
-                        | LISTA_DE_IDENTIFICADORES VIRGULA ID
+LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo3($1, T_VARIAVEL, escopo_atual)); }
+                        | LISTA_DE_IDENTIFICADORES VIRGULA ID { $$ = insere_lista_simbolos($1, novo_simbolo3($3, T_VARIAVEL, escopo_atual));}
                         ;
 
-DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA
-           |
-           ;
+DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA {atualiza_tipo_simbolos($3, $5); insere_simbolos_ts(tabela, $3);}
+           DECLARACOES
+    | /* vazio */
+    ;
 
 TIPO: INTEIRO   {$$ = T_INTEIRO;}
     | REAL      {$$ = T_REAL;}
@@ -69,8 +71,8 @@ DECLARACOES_DE_SUBPROGRAMAS: DECLARACOES_DE_SUBPROGRAMAS DECLARACAO_DE_SUBPROGRA
 DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOSTO 
                          ;
 
-CABECALHO_DE_SUBPROGRAMA: FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA { inserir_simbolo($2, $5, T_FUNCAO, tabela); }
-                        | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA { inserir_simbolo($2, T_VAZIO, T_PROCEDIMENTO, tabela); }
+CABECALHO_DE_SUBPROGRAMA: FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA { inserir_simbolo($2, $5, T_FUNCAO, tabela); imprimir_tabela(tabela); }
+                        | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA { inserir_simbolo($2, T_VAZIO, T_PROCEDIMENTO, tabela); imprimir_tabela(tabela); }
                         ;
 
 ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES
