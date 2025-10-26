@@ -1,0 +1,11 @@
+Tabela de Simbolos:
+Nome: input, TipoValor: 0, TipoSimbolo: 0
+Nome: output, TipoValor: 0, TipoSimbolo: 0
+Tabela de Simbolos:
+Nome: a, TipoValor: 1, TipoSimbolo: 0
+Nome: b, TipoValor: 1, TipoSimbolo: 0
+Nome: c, TipoValor: 1, TipoSimbolo: 0
+Nome: x, TipoValor: 0, TipoSimbolo: 0
+Nome: y, TipoValor: 0, TipoSimbolo: 0
+Nome: input, TipoValor: 0, TipoSimbolo: 0
+Nome: output, TipoValor: 0, TipoSimbolo: 0

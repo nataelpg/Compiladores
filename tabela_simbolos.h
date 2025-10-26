@@ -30,7 +30,7 @@ typedef struct lista_simbolos{
 
 int hash(char *nome);
 simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela);
-simbolo_t *inserir_simbolo(char *nome, TipoValor tipoValor, TipoSimbolo tipoSimbolo, simbolo_t **tabela);
+simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela);
 void imprimir_tabela(simbolo_t **tabela);
 
 void free_lista_simbolo(lista_simbolos_t * lista);

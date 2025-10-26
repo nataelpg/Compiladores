@@ -71,8 +71,8 @@ DECLARACOES_DE_SUBPROGRAMAS: DECLARACOES_DE_SUBPROGRAMAS DECLARACAO_DE_SUBPROGRA
 DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOSTO 
                          ;
 
-CABECALHO_DE_SUBPROGRAMA: FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA { inserir_simbolo($2, $5, T_FUNCAO, tabela); imprimir_tabela(tabela); }
-                        | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA { inserir_simbolo($2, T_VAZIO, T_PROCEDIMENTO, tabela); imprimir_tabela(tabela); }
+CABECALHO_DE_SUBPROGRAMA: FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA { simbolo_t *simbolo = novo_simbolo3($2, T_FUNCAO, escopo_atual); inserir_simbolo(simbolo, tabela); imprimir_tabela(tabela); }
+                        | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA { simbolo_t *simbolo = novo_simbolo3($2, T_PROCEDIMENTO, escopo_atual); inserir_simbolo(simbolo, tabela); imprimir_tabela(tabela); }
                         ;
 
 ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES

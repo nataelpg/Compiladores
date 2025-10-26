@@ -1,0 +1,19 @@
+Tabela de Simbolos:
+Nome: input, TipoValor: 0, TipoSimbolo: 0
+Nome: output, TipoValor: 0, TipoSimbolo: 0
+Tabela de Simbolos:
+Nome: me, TipoValor: 0, TipoSimbolo: 0
+Nome: x, TipoValor: 0, TipoSimbolo: 0
+Nome: y, TipoValor: 0, TipoSimbolo: 0
+Nome: maiormenor, TipoValor: 2, TipoSimbolo: 2
+Nome: input, TipoValor: 0, TipoSimbolo: 0
+Nome: output, TipoValor: 0, TipoSimbolo: 0
+Nome: ma, TipoValor: 0, TipoSimbolo: 0
+Tabela de Simbolos:
+Nome: me, TipoValor: 0, TipoSimbolo: 0
+Nome: x, TipoValor: 0, TipoSimbolo: 0
+Nome: y, TipoValor: 0, TipoSimbolo: 0
+Nome: maiormenor, TipoValor: 2, TipoSimbolo: 2
+Nome: input, TipoValor: 0, TipoSimbolo: 0
+Nome: output, TipoValor: 0, TipoSimbolo: 0
+Nome: ma, TipoValor: 0, TipoSimbolo: 0
