@@ -44,14 +44,17 @@ simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela) {
 }
 
 void imprimir_tabela(simbolo_t **tabela) {
+    printf("===============================================");
     printf("Tabela de Simbolos:\n");
     for (int i = 0; i < TABLE_SIZE; i++) {
         simbolo_t *atual = tabela[i];
         while (atual != NULL) {
-            printf("Nome: %s, TipoValor: %d, TipoSimbolo: %d\n", atual->nome, atual->tipoValor, atual->tipoSimbolo);
+            printf("Nome: %s, TipoValor: %d, Escopo: %d\n", atual->nome, atual->tipoValor, atual->escopo);
             atual = atual->proximo;
         }
     }
+
+    printf("\n\n");
 }
 
 

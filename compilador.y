@@ -56,8 +56,7 @@ LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo3($1
                         ;
 
 DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA {atualiza_tipo_simbolos($3, $5); insere_simbolos_ts(tabela, $3);}
-           DECLARACOES
-    | /* vazio */
+    | /* empty */
     ;
 
 TIPO: INTEIRO   {$$ = T_INTEIRO;}
@@ -69,21 +68,60 @@ DECLARACOES_DE_SUBPROGRAMAS: DECLARACOES_DE_SUBPROGRAMAS DECLARACAO_DE_SUBPROGRA
                            ;
 
 DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOSTO 
-                         ;
+                            { 
+                                //remover_simbolos(tabela, escopo_atual);
+                                escopo_atual--; 
+                                printf("Retornando ao escopo %d\n", escopo_atual);
+                            }
+                                                ;
 
-CABECALHO_DE_SUBPROGRAMA: FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA { simbolo_t *simbolo = novo_simbolo3($2, T_FUNCAO, escopo_atual); inserir_simbolo(simbolo, tabela); imprimir_tabela(tabela); }
-                        | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA { simbolo_t *simbolo = novo_simbolo3($2, T_PROCEDIMENTO, escopo_atual); inserir_simbolo(simbolo, tabela); imprimir_tabela(tabela); }
-                        ;
+CABECALHO_DE_SUBPROGRAMA:FUNCTION ID 
+    { 
+        simbolo_t *simbolo = novo_simbolo3($2, T_FUNCAO, escopo_atual);
+        inserir_simbolo(simbolo, tabela); 
+        escopo_atual++;
+        printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
+        imprimir_tabela(tabela); 
+    } 
+    ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
+    { 
+        printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
+    }
+    | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA 
+    { 
+        simbolo_t *simbolo = novo_simbolo3($2, T_PROCEDIMENTO, escopo_atual); 
+        inserir_simbolo(simbolo, tabela); 
+        escopo_atual++; 
+        imprimir_tabela(tabela); 
+    }
 
 ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES
           |
           ;
 
-LISTA_DE_PARAMETROS: LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO 
-                   | VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO 
-                   | LISTA_DE_PARAMETROS PONTO_VIRGULA LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO 
-                   | LISTA_DE_PARAMETROS PONTO_VIRGULA VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO 
-                   ;
+LISTA_DE_PARAMETROS:
+      LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
+        { 
+            atualiza_tipo_simbolos($1, $3);
+            insere_simbolos_ts(tabela, $1);
+        }
+    | VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
+        {
+            atualiza_tipo_simbolos($2, $4);
+            insere_simbolos_ts(tabela, $2);
+        }
+    | LISTA_DE_PARAMETROS PONTO_VIRGULA LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
+        {
+            atualiza_tipo_simbolos($3, $5);
+            insere_simbolos_ts(tabela, $3);
+        }
+    | LISTA_DE_PARAMETROS PONTO_VIRGULA VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
+        {
+            atualiza_tipo_simbolos($4, $6);
+            insere_simbolos_ts(tabela, $4);
+        }
+    ;
+
 
 ENUNCIADO_COMPOSTO: BEGIN_TOKEN ENUNCIADOS_OPCIONAIS END
                   ;
