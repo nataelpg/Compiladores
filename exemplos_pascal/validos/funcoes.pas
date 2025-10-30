@@ -9,7 +9,7 @@ begin
 end;
 function menor (a,b: integer): integer;
 begin
-    if a >b then
+    if a > b then
         menor := b
     else
         menor := a

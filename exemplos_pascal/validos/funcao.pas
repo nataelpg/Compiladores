@@ -5,6 +5,7 @@ begin
     plus := a + b
 end;
 begin
+
     read(x);
     read(y);
     z := plus(x,y);
