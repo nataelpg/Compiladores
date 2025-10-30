@@ -1,0 +1,13 @@
+===============================================Tabela de Simbolos:
+Nome: input, TipoValor: 0, Escopo: 0
+Nome: output, TipoValor: 0, Escopo: 0
+
+
+===============================================Tabela de Simbolos:
+Nome: num, TipoValor: 0, Escopo: 0
+Nome: maior, TipoValor: 0, Escopo: 0
+Nome: i, TipoValor: 0, Escopo: 0
+Nome: input, TipoValor: 0, Escopo: 0
+Nome: output, TipoValor: 0, Escopo: 0
+
+

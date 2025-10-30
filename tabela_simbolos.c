@@ -21,15 +21,6 @@ simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela) {
 }
 
 simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela) {
-    // int index = hash(nome) % TABLE_SIZE;
-    // simbolo_t *novo = (simbolo_t *)malloc(sizeof(simbolo_t));
-    // novo->nome = strdup(nome);
-    // novo->tipoValor = tipoValor;
-    // novo->tipoSimbolo = tipoSimbolo;
-    // novo->proximo = tabela[index];
-    // tabela[index] = novo;
-    // return novo;
-
     simbolo_t *existente = buscar_simbolo(simbolo->nome, tabela);
     if (existente != NULL && existente->escopo == simbolo->escopo) {
         // Simbolo ja existe no mesmo escopo
@@ -44,14 +35,17 @@ simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela) {
 }
 
 void imprimir_tabela(simbolo_t **tabela) {
+    printf("===============================================");
     printf("Tabela de Simbolos:\n");
     for (int i = 0; i < TABLE_SIZE; i++) {
         simbolo_t *atual = tabela[i];
         while (atual != NULL) {
-            printf("Nome: %s, TipoValor: %d, TipoSimbolo: %d\n", atual->nome, atual->tipoValor, atual->tipoSimbolo);
+            printf("Nome: %s, TipoValor: %d, Escopo: %d\n", atual->nome, atual->tipoValor, atual->escopo);
             atual = atual->proximo;
         }
     }
+
+    printf("\n\n");
 }
 
 
@@ -71,29 +65,29 @@ lista_simbolos_t * insere_lista_simbolos(lista_simbolos_t * lista, simbolo_t * s
     return lista;
 }
 
-//remove simbolos do mesmo escopo da tabela de simbolos
-// void remove_simbolos_escopo(simbolo_t **tabela, int escopo) {
-//     for (int i = 0; i < TABLE_SIZE; i++) {
-//         simbolo_t *atual = tabela[i];
-//         simbolo_t *anterior = NULL;
-//         while (atual != NULL) {
-//             if (atual->escopo == escopo) {
-//                 if (anterior == NULL) {
-//                     tabela[i] = atual->proximo;
-//                     free(atual);
-//                     atual = tabela[i];
-//                 } else {
-//                     anterior->proximo = atual->proximo;
-//                     free(atual);
-//                     atual = anterior->proximo;
-//                 }
-//             } else {
-//                 anterior = atual;
-//                 atual = atual->proximo;
-//             }
-//         }
-//     }
-// }
+// remove simbolos do mesmo escopo da tabela de simbolos
+void remove_simbolos_escopo(simbolo_t **tabela, int escopo) {
+    for (int i = 0; i < TABLE_SIZE; i++) {
+        simbolo_t *atual = tabela[i];
+        simbolo_t *anterior = NULL;
+        while (atual != NULL) {
+            if (atual->escopo == escopo) {
+                if (anterior == NULL) {
+                    tabela[i] = atual->proximo;
+                    free(atual);
+                    atual = tabela[i];
+                } else {
+                    anterior->proximo = atual->proximo;
+                    free(atual);
+                    atual = anterior->proximo;
+                }
+            } else {
+                anterior = atual;
+                atual = atual->proximo;
+            }
+        }
+    }
+}
 
 simbolo_t *novo_simbolo3(char *nome, TipoSimbolo tipoSimbolo, int escopo){
     simbolo_t * novo = malloc(sizeof(simbolo_t));
