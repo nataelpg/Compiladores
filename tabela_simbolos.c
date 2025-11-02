@@ -125,10 +125,8 @@ void free_lista_simbolo(lista_simbolos_t * lista){
 void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista) {
     lista_simbolos_t * aux = lista;
     while(aux != NULL){
-        // inserir_simbolo(aux->simbolo->nome , aux->simbolo->tipoValor, aux->simbolo->tipoSimbolo, ts);
         inserir_simbolo(aux->simbolo, ts);
         aux = aux->proximo;
     }
-    free_lista_simbolo(lista);
     return;
 }

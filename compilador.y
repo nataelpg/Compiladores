@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "tabela_simbolos.h"
+#include "tradutor.h"
 
 int yylex();
 extern FILE *yyin;
@@ -9,6 +10,7 @@ extern int yylineno;
 void yyerror(const char *s);
 simbolo_t *tabela[TABLE_SIZE];
 int escopo_atual = 0;
+FILE *output;
 
 %}
 
@@ -55,7 +57,13 @@ LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo3($1
                         | LISTA_DE_IDENTIFICADORES VIRGULA ID { $$ = insere_lista_simbolos($1, novo_simbolo3($3, T_VARIAVEL, escopo_atual));}
                         ;
 
-DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA {atualiza_tipo_simbolos($3, $5); insere_simbolos_ts(tabela, $3);}
+DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA 
+        {
+            atualiza_tipo_simbolos($3, $5);
+            insere_simbolos_ts(tabela, $3);
+            addVarGlobal(output, $3);
+            free_lista_simbolo($3);
+        }
     | /* empty */
     ;
 
@@ -184,6 +192,8 @@ SINAL: MAIS
 %%
 
 int main(int argc, char ** argv) {
+    output = fopen("output.ll", "w");
+
     for (int i = 0; i < TABLE_SIZE; i++)
         tabela[i] = NULL;
 
@@ -195,6 +205,7 @@ int main(int argc, char ** argv) {
         fprintf(stderr, "Arquivo de entrada nao foi fornecido\n");
     }
     imprimir_tabela(tabela);
+    fclose(output);
     return 0;
 }
 
