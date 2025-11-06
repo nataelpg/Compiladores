@@ -1,0 +1,5 @@
+ignorar input output
+guardar os parametros da funcao
+fprintf direto no .y
+validar numero de argumentos, tipo, ordem
+validar se é referencia no argumento

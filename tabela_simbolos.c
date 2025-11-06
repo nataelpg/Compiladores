@@ -35,12 +35,11 @@ simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela) {
 }
 
 void imprimir_tabela(simbolo_t **tabela) {
-    printf("===============================================");
-    printf("Tabela de Simbolos:\n");
+    printf("==================== TABELA DE SIMBOLOS ====================\n");
     for (int i = 0; i < TABLE_SIZE; i++) {
         simbolo_t *atual = tabela[i];
         while (atual != NULL) {
-            printf("Nome: %s, TipoValor: %d, Escopo: %d\n", atual->nome, atual->tipoValor, atual->escopo);
+            printf("Nome: %s, TipoValor: %d, TipoSimbolo: %d, Escopo: %d\n", atual->nome, atual->tipoValor, atual->tipoSimbolo, atual->escopo);
             atual = atual->proximo;
         }
     }
@@ -129,4 +128,39 @@ void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista) {
         aux = aux->proximo;
     }
     return;
+}
+
+
+// -------------------------------------------
+lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoValor tipoValor) {
+    if(!lista_simbolos) {
+        return NULL;
+    }
+
+    lista_args_t *lista_argumentos = malloc(sizeof(lista_args_t));
+    lista_argumentos->tipo_valor = lista_simbolos->simbolo->tipoValor;
+
+    lista_args_t *aux_la = lista_argumentos;
+    lista_simbolos_t *aux_ls = lista_simbolos;
+    aux_ls = aux_ls->proximo;
+    while(aux_ls) {
+        aux_la->proximo = malloc(sizeof(lista_args_t));
+        aux_la->proximo->tipo_valor = aux_ls->simbolo->tipoValor;
+        aux_la = aux_la->proximo;
+        aux_ls = aux_ls->proximo;
+    }
+    
+    return lista_argumentos;
+}
+
+void imprime_lista_argumentos(lista_args_t *lista) {
+    lista_args_t *aux = lista;
+    int count = 0;
+    printf("==================== IMPRIMINDO ARGUMENTOS ====================\n");
+    while(aux) {
+        printf("Arg %d, Tipo: %d\n", count, aux->tipo_valor);
+        count++;
+        aux = aux->proximo;
+    }
+    printf("=================================================================\n");
 }

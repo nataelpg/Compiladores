@@ -23,6 +23,7 @@ FILE *output;
     char* str;
     TipoValor tipo_valor;
     lista_simbolos_t* lista_simbolos;
+    lista_args_t *lista_argumentos;
 }
 
 // Lista de TOKENS da gramatica. No caso, apenas simbolos terminais
@@ -40,13 +41,15 @@ FILE *output;
 
 %type <tipo_valor> TIPO
 %type <lista_simbolos> LISTA_DE_IDENTIFICADORES
+%type <lista_argumentos> LISTA_DE_PARAMETROS
+%type <lista_argumentos> ARGUMENTOS
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
 
 %%
 
-PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES PONTO_VIRGULA {insere_simbolos_ts(tabela, $4); imprimir_tabela(tabela); }
+PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES PONTO_VIRGULA { imprimir_tabela(tabela); }
         DECLARACOES 
         DECLARACOES_DE_SUBPROGRAMAS 
         ENUNCIADO_COMPOSTO 
@@ -108,7 +111,11 @@ CABECALHO_DE_SUBPROGRAMA:FUNCTION ID
     }
 
 ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES
-          |
+            {
+                imprime_lista_argumentos($2);
+                $$ = $2;
+            }
+          | {$$ = NULL;}
           ;
 
 LISTA_DE_PARAMETROS:
@@ -116,21 +123,25 @@ LISTA_DE_PARAMETROS:
         { 
             atualiza_tipo_simbolos($1, $3);
             insere_simbolos_ts(tabela, $1);
+            $$ = adiciona_lista_argumentos($1, $3);
         }
     | VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
             atualiza_tipo_simbolos($2, $4);
             insere_simbolos_ts(tabela, $2);
+            $$ = adiciona_lista_argumentos($2, $4);
         }
     | LISTA_DE_PARAMETROS PONTO_VIRGULA LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
             atualiza_tipo_simbolos($3, $5);
             insere_simbolos_ts(tabela, $3);
+            $$ = adiciona_lista_argumentos($3, $5);
         }
     | LISTA_DE_PARAMETROS PONTO_VIRGULA VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
             atualiza_tipo_simbolos($4, $6);
             insere_simbolos_ts(tabela, $4);
+            $$ = adiciona_lista_argumentos($4, $6);
         }
     ;
 

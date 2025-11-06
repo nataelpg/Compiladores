@@ -23,6 +23,11 @@ typedef struct lista_args {
     struct lista_args * proximo;
 } lista_args_t;
 
+typedef struct info_funcao {
+    lista_args_t *lista_argumentos;
+    int quantidadeArgumentos;
+} info_funcao_t;
+
 typedef struct lista_simbolos{
     simbolo_t * simbolo;
     struct lista_simbolos * proximo;
@@ -40,5 +45,8 @@ simbolo_t *novo_simbolo3(char *nome, TipoSimbolo tipoSimbolo, int escopo);
 void atualiza_tipo_simbolos(lista_simbolos_t *lista, TipoValor tipoValor);
 void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista);
 void imprimir_lista_simbolo(lista_simbolos_t * lista);
+
+void imprime_lista_argumentos(lista_args_t *lista);
+lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoValor tipoValor);
 
 #endif
