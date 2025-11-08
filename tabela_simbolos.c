@@ -8,11 +8,11 @@ int hash(char *nome) {
     return hash % 211;
 }
 
-simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela) {
+simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela, int escopo) {
     int index = hash(nome);
     simbolo_t *atual = tabela[index];
     while (atual != NULL) {
-        if (strcmp(atual->nome, nome) == 0) {
+        if (strcmp(atual->nome, nome) == 0 && atual->escopo == escopo) {
             return atual;
         }
         atual = atual->proximo;
@@ -21,8 +21,8 @@ simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela) {
 }
 
 simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela) {
-    simbolo_t *existente = buscar_simbolo(simbolo->nome, tabela);
-    if (existente != NULL && existente->escopo == simbolo->escopo) {
+    simbolo_t *existente = buscar_simbolo(simbolo->nome, tabela, simbolo->escopo);
+    if (existente != NULL) {
         // Simbolo ja existe no mesmo escopo
         char error_msg[256];
         sprintf(error_msg, "Erro: Simbolo '%s' ja declarado no mesmo escopo.", simbolo->nome);
@@ -98,24 +98,6 @@ simbolo_t *novo_simbolo(char *nome, TipoSimbolo tipoSimbolo, int escopo){
     return novo;
 }
 
-simbolo_t *novo_simbolo_com_lista(char *nome, TipoSimbolo tipoSimbolo, int escopo, lista_args_t *lista){
-    simbolo_t * novo = malloc(sizeof(simbolo_t));
-    novo->nome = nome;
-    novo->tipoSimbolo = tipoSimbolo;
-    novo->escopo = escopo;
-    novo->lista_argumentos = lista;
-    return novo;
-}
-
-simbolo_t *novo_simbolo4(char *nome, TipoValor tipoValor, TipoSimbolo tipoSimbolo, int escopo){
-    simbolo_t * novo = malloc(sizeof(simbolo_t));
-    novo->nome = nome;
-    novo->tipoValor = tipoValor;
-    novo->tipoSimbolo = tipoSimbolo;
-    novo->escopo = escopo;
-    return novo;
-}
-
 void atualiza_tipo_simbolos(lista_simbolos_t * lista, TipoValor tipoValor){
     while(lista != NULL){
         lista->simbolo->tipoValor = tipoValor;
@@ -172,4 +154,10 @@ void imprime_lista_argumentos(lista_args_t *lista) {
         count++;
         aux = aux->proximo;
     }
+}
+
+void adiciona_lista_argumentos_simbolo(simbolo_t **tabela, lista_args_t *lista, char *nome, int escopo) {
+    simbolo_t *simbolo = buscar_simbolo(nome, tabela, escopo);
+    if(simbolo)
+        simbolo->lista_argumentos = lista;
 }

@@ -87,21 +87,30 @@ DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOS
                         ;
 
 CABECALHO_DE_SUBPROGRAMA:
-    FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
-        {   
-            simbolo_t *simbolo = novo_simbolo_com_lista($2, T_FUNCAO, escopo_atual, $3);
+    FUNCTION ID 
+        {
+            simbolo_t *simbolo = novo_simbolo($2, T_FUNCAO, escopo_atual);
             inserir_simbolo(simbolo, tabela);
             escopo_atual++;
             printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
             imprimir_tabela(tabela); 
+        }
+    ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
+        {   
+            adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior 
+            imprimir_tabela(tabela); 
             printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
         }
-    | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA 
+    | PROCEDURE ID 
         {
-            simbolo_t *simbolo = novo_simbolo($2, T_PROCEDIMENTO, escopo_atual); 
+            simbolo_t *simbolo = novo_simbolo($2, T_PROCEDIMENTO, escopo_atual);
             inserir_simbolo(simbolo, tabela); 
             escopo_atual++; 
             imprimir_tabela(tabela); 
+        }
+    ARGUMENTOS PONTO_VIRGULA 
+        {
+            adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior
             imprimir_tabela(tabela);
             printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
         }
