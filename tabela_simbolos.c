@@ -90,7 +90,7 @@ void remove_simbolos_escopo(simbolo_t **tabela, int escopo) {
     }
 }
 
-simbolo_t *novo_simbolo3(char *nome, TipoSimbolo tipoSimbolo, int escopo){
+simbolo_t *novo_simbolo(char *nome, TipoSimbolo tipoSimbolo, int escopo){
     simbolo_t * novo = malloc(sizeof(simbolo_t));
     novo->nome = nome;
     novo->tipoSimbolo = tipoSimbolo;

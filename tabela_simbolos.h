@@ -42,7 +42,7 @@ void imprimir_tabela(simbolo_t **tabela);
 void free_lista_simbolo(lista_simbolos_t * lista);
 lista_simbolos_t *insere_lista_simbolos(lista_simbolos_t * lista, simbolo_t *simbolo);
 void remove_simbolos_escopo(simbolo_t **tabela, int escopo);
-simbolo_t *novo_simbolo3(char *nome, TipoSimbolo tipoSimbolo, int escopo);
+simbolo_t *novo_simbolo(char *nome, TipoSimbolo tipoSimbolo, int escopo);
 simbolo_t *novo_simbolo_com_lista(char *nome, TipoSimbolo tipoSimbolo, int escopo, lista_args_t *lista);
 void atualiza_tipo_simbolos(lista_simbolos_t *lista, TipoValor tipoValor);
 void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista);

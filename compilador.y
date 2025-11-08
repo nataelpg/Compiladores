@@ -56,8 +56,8 @@ PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES P
         PONTO_FINAL
         ;
 
-LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo3($1, T_VARIAVEL, escopo_atual)); }
-                        | LISTA_DE_IDENTIFICADORES VIRGULA ID { $$ = insere_lista_simbolos($1, novo_simbolo3($3, T_VARIAVEL, escopo_atual));}
+LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo($1, T_VARIAVEL, escopo_atual)); }
+                        | LISTA_DE_IDENTIFICADORES VIRGULA ID { $$ = insere_lista_simbolos($1, novo_simbolo($3, T_VARIAVEL, escopo_atual));}
                         ;
 
 DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA 
@@ -98,7 +98,7 @@ CABECALHO_DE_SUBPROGRAMA:
         }
     | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA 
         {
-            simbolo_t *simbolo = novo_simbolo3($2, T_PROCEDIMENTO, escopo_atual); 
+            simbolo_t *simbolo = novo_simbolo($2, T_PROCEDIMENTO, escopo_atual); 
             inserir_simbolo(simbolo, tabela); 
             escopo_atual++; 
             imprimir_tabela(tabela); 
