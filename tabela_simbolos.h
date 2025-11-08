@@ -20,7 +20,8 @@ typedef struct simbolo {
 } simbolo_t;
 
 typedef struct lista_args {
-    TipoValor tipo_valor;
+    TipoValor tipoValor;
+    char* nome;
     struct lista_args * proximo;
 } lista_args_t;
 

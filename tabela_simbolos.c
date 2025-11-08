@@ -131,14 +131,16 @@ lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoVa
     }
 
     lista_args_t *lista_argumentos = malloc(sizeof(lista_args_t));
-    lista_argumentos->tipo_valor = lista_simbolos->simbolo->tipoValor;
+    lista_argumentos->tipoValor = lista_simbolos->simbolo->tipoValor;
+    lista_argumentos->nome = strdup(lista_simbolos->simbolo->nome);
 
     lista_args_t *aux_la = lista_argumentos;
     lista_simbolos_t *aux_ls = lista_simbolos;
     aux_ls = aux_ls->proximo;
     while(aux_ls) {
         aux_la->proximo = malloc(sizeof(lista_args_t));
-        aux_la->proximo->tipo_valor = aux_ls->simbolo->tipoValor;
+        aux_la->proximo->tipoValor = aux_ls->simbolo->tipoValor;
+        aux_la->proximo->nome = strdup(aux_ls->simbolo->nome);
         aux_la = aux_la->proximo;
         aux_ls = aux_ls->proximo;
     }
@@ -150,7 +152,7 @@ void imprime_lista_argumentos(lista_args_t *lista) {
     lista_args_t *aux = lista;
     int count = 0;
     while(aux) {
-        printf("---- Arg %d, Tipo: %d\n", count, aux->tipo_valor);
+        printf("---- Arg %d, Tipo: %d, Nome: %s\n", count, aux->tipoValor, aux->nome);
         count++;
         aux = aux->proximo;
     }
