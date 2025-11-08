@@ -26,7 +26,6 @@ simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela) {
         // Simbolo ja existe no mesmo escopo
         char error_msg[256];
         sprintf(error_msg, "Erro: Simbolo '%s' ja declarado no mesmo escopo.", simbolo->nome);
-        yyerror(error_msg); 
     }
     int index = hash(simbolo->nome)% TABLE_SIZE;
     simbolo->proximo = tabela[index];
@@ -40,6 +39,9 @@ void imprimir_tabela(simbolo_t **tabela) {
         simbolo_t *atual = tabela[i];
         while (atual != NULL) {
             printf("Nome: %s, TipoValor: %d, TipoSimbolo: %d, Escopo: %d\n", atual->nome, atual->tipoValor, atual->tipoSimbolo, atual->escopo);
+            if(atual->lista_argumentos) {
+                imprime_lista_argumentos(atual->lista_argumentos);
+            }
             atual = atual->proximo;
         }
     }
@@ -93,6 +95,15 @@ simbolo_t *novo_simbolo3(char *nome, TipoSimbolo tipoSimbolo, int escopo){
     novo->nome = nome;
     novo->tipoSimbolo = tipoSimbolo;
     novo->escopo = escopo;
+    return novo;
+}
+
+simbolo_t *novo_simbolo_com_lista(char *nome, TipoSimbolo tipoSimbolo, int escopo, lista_args_t *lista){
+    simbolo_t * novo = malloc(sizeof(simbolo_t));
+    novo->nome = nome;
+    novo->tipoSimbolo = tipoSimbolo;
+    novo->escopo = escopo;
+    novo->lista_argumentos = lista;
     return novo;
 }
 
@@ -156,11 +167,9 @@ lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoVa
 void imprime_lista_argumentos(lista_args_t *lista) {
     lista_args_t *aux = lista;
     int count = 0;
-    printf("==================== IMPRIMINDO ARGUMENTOS ====================\n");
     while(aux) {
-        printf("Arg %d, Tipo: %d\n", count, aux->tipo_valor);
+        printf("---- Arg %d, Tipo: %d\n", count, aux->tipo_valor);
         count++;
         aux = aux->proximo;
     }
-    printf("=================================================================\n");
 }

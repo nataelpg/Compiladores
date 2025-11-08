@@ -61,12 +61,12 @@ LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo3($1
                         ;
 
 DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA 
-        {
-            atualiza_tipo_simbolos($3, $5);
-            insere_simbolos_ts(tabela, $3);
-            addVarGlobal(output, $3);
-            free_lista_simbolo($3);
-        }
+            {
+                atualiza_tipo_simbolos($3, $5);
+                insere_simbolos_ts(tabela, $3);
+                addVarGlobal(output, $3);
+                free_lista_simbolo($3);
+            }
     | /* empty */
     ;
 
@@ -79,47 +79,40 @@ DECLARACOES_DE_SUBPROGRAMAS: DECLARACOES_DE_SUBPROGRAMAS DECLARACAO_DE_SUBPROGRA
                            ;
 
 DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOSTO 
-                            { 
-                                remove_simbolos_escopo(tabela, escopo_atual);
-                                escopo_atual--; 
-                                printf("Retornando ao escopo %d\n", escopo_atual);
-                            }
-                                                ;
+                        { 
+                            remove_simbolos_escopo(tabela, escopo_atual);
+                            escopo_atual--; 
+                            printf("Retornando ao escopo %d\n", escopo_atual);
+                        }
+                        ;
 
-CABECALHO_DE_SUBPROGRAMA:FUNCTION ID 
-    { 
-        simbolo_t *simbolo = novo_simbolo3($2, T_FUNCAO, escopo_atual);
-        inserir_simbolo(simbolo, tabela); 
-        escopo_atual++;
-        printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
-        imprimir_tabela(tabela); 
-    } 
-    ARGUMENTOS { imprimir_tabela(tabela); } DOIS_PONTOS TIPO PONTO_VIRGULA 
-    { 
-        printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
-    }
-    | PROCEDURE ID 
-    { 
-        simbolo_t *simbolo = novo_simbolo3($2, T_PROCEDIMENTO, escopo_atual); 
-        inserir_simbolo(simbolo, tabela); 
-        escopo_atual++; 
-        imprimir_tabela(tabela); 
-    }
-    ARGUMENTOS { imprimir_tabela(tabela); }  PONTO_VIRGULA 
-    { 
-        printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
-    }
+CABECALHO_DE_SUBPROGRAMA:
+    FUNCTION ID ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
+        {   
+            simbolo_t *simbolo = novo_simbolo_com_lista($2, T_FUNCAO, escopo_atual, $3);
+            inserir_simbolo(simbolo, tabela);
+            escopo_atual++;
+            printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
+            imprimir_tabela(tabela); 
+            printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
+        }
+    | PROCEDURE ID ARGUMENTOS PONTO_VIRGULA 
+        {
+            simbolo_t *simbolo = novo_simbolo3($2, T_PROCEDIMENTO, escopo_atual); 
+            inserir_simbolo(simbolo, tabela); 
+            escopo_atual++; 
+            imprimir_tabela(tabela); 
+            imprimir_tabela(tabela);
+            printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
+        }
+    ;
 
-ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES
-            {
-                imprime_lista_argumentos($2);
-                $$ = $2;
-            }
-          | {$$ = NULL;}
-          ;
+ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES { $$ = $2; }
+    | { $$ = NULL; }
+    ;
 
 LISTA_DE_PARAMETROS:
-      LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
+    LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         { 
             atualiza_tipo_simbolos($1, $3);
             insere_simbolos_ts(tabela, $1);
