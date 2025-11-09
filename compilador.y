@@ -25,6 +25,7 @@ FILE *output;
     lista_simbolos_t* lista_simbolos;
     lista_args_t *lista_argumentos;
     termo_t *termo;
+    simbolo_t *simbolo;
 }
 
 // Lista de TOKENS da gramatica. No caso, apenas simbolos terminais
@@ -48,6 +49,7 @@ FILE *output;
 %type <termo> FATOR
 %type <termo> EXPRESSAO_SIMPLES
 %type <termo> EXPRESSAO
+%type <simbolo> VARIAVEL
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
@@ -94,8 +96,10 @@ DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOS
 CABECALHO_DE_SUBPROGRAMA:
     FUNCTION ID 
         {
-            simbolo_t *simbolo = novo_simbolo($2, T_FUNCAO, escopo_atual);
-            inserir_simbolo(simbolo, tabela);
+            simbolo_t *simbolo1 = novo_simbolo($2, T_FUNCAO, escopo_atual);
+            simbolo_t *simbolo2 = novo_simbolo($2, T_VARIAVEL, escopo_atual+1);
+            inserir_simbolo(simbolo1, tabela);
+            inserir_simbolo(simbolo2, tabela);
             escopo_atual++;
             printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
             imprimir_tabela(tabela); 
@@ -171,7 +175,7 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
          | WHILE EXPRESSAO DO ENUNCIADO 
          ;
 
-VARIAVEL: ID
+VARIAVEL: ID { $$ = buscar_simbolo($1, tabela, escopo_atual); }
         ;
 
 CHAMADA_DE_PROCEDIMENTO: ID

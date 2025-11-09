@@ -54,6 +54,13 @@ void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo) {
 
 }
 
+
+// void addAtribuicao(FILE *file, simbolo_t **tabela) {
+//     printf("Adicionando atribuição\n");
+//     fprintf(file, "call double @%s()", simbolo->nome);
+// }
+
+
 // void addFuncaoArgs(FILE *file, lista_args_t *args, simbolo_t **tabela){
 //     printf("Adicionando funcao... \n");
 //     lista_args_t* aux = args;
