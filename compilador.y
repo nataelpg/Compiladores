@@ -168,14 +168,22 @@ LISTA_DE_ENUNCIADOS: ENUNCIADO
                    | LISTA_DE_ENUNCIADOS PONTO_VIRGULA ENUNCIADO
                    ;
 
-ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
+ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO {
+        termo_t* expressao = malloc(sizeof(termo_t));
+        expressao->tipoValor = T_INTEIRO;
+        expressao->simbolo = $1;
+        //expressao->tmp = 1;
+        expressao->string = strdup("1");
+
+        store_valor(output, expressao, tabela);
+    }
          | CHAMADA_DE_PROCEDIMENTO
          | ENUNCIADO_COMPOSTO
          | IF EXPRESSAO THEN ENUNCIADO ELSE ENUNCIADO
          | WHILE EXPRESSAO DO ENUNCIADO 
          ;
 
-VARIAVEL: ID { $$ = buscar_simbolo($1, tabela, escopo_atual); }
+VARIAVEL: ID { $$ = buscar_simbolo($1, tabela, escopo_atual); printf("Acessando variavel %s\n", $$->nome); }
         ;
 
 CHAMADA_DE_PROCEDIMENTO: ID

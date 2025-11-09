@@ -45,20 +45,32 @@ void addFuncaoArgs(FILE *file, lista_args_t *args, simbolo_t **tabela){
 
 void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo) {
     printf("Adicionando chamada de funcao\n");
-
+    
     if(simbolo->tipoValor == T_INTEIRO) {
-        fprintf(file, "call i32 @%s()", simbolo->nome);
+        fprintf(file, "call i32 @%s()\n", simbolo->nome);
     } else {
-        fprintf(file, "call double @%s()", simbolo->nome);
+        fprintf(file, "call double @%s()\n", simbolo->nome);
     }
-
 }
 
 
-// void addAtribuicao(FILE *file, simbolo_t **tabela) {
-//     printf("Adicionando atribuição\n");
-//     fprintf(file, "call double @%s()", simbolo->nome);
-// }
+void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela) {
+    printf("Adicionando atribuição\n");
+    
+    if (expressao->string == NULL) {    
+        if (expressao->tipoValor == T_INTEIRO) {
+            fprintf(file, "store i32 %%tmp%d, i32* %%%s\n", expressao->tmp, expressao->simbolo->nome);
+        } else if (expressao->tipoValor == T_REAL) {
+            fprintf(file, "store double %%tmp%d, double* %%%s\n", expressao->tmp, expressao->simbolo->nome);
+        }
+    } else {
+        if (expressao->tipoValor == T_INTEIRO) {
+            fprintf(file, "store i32 %s, i32* %%%s\n", expressao->string, expressao->simbolo->nome);
+        } else if (expressao->tipoValor == T_REAL) {
+            fprintf(file, "store double %s, double* %%%s\n", expressao->string, expressao->simbolo->nome);
+        }
+    }
+}
 
 
 // void addFuncaoArgs(FILE *file, lista_args_t *args, simbolo_t **tabela){

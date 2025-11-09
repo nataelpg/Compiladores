@@ -34,7 +34,7 @@ typedef struct lista_simbolos{
 typedef struct termo {
     TipoValor tipoValor;
     simbolo_t *simbolo;
-    int num;
+    int tmp;
     char *string;
     TipoExpressao tipoExpressao;
 } termo_t;
