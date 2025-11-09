@@ -43,10 +43,21 @@ void addFuncaoArgs(FILE *file, lista_args_t *args, simbolo_t **tabela){
     }
 }
 
-void addFuncaoArgs(FILE *file, lista_args_t *args, simbolo_t **tabela){
-    printf("Adicionando funcao... \n");
-    lista_args_t* aux = args;
-     if (>){
-        
-     }
+void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo) {
+    printf("Adicionando chamada de funcao\n");
+
+    if(simbolo->tipoValor == T_INTEIRO) {
+        fprintf(file, "call i32 @%s()", simbolo->nome);
+    } else {
+        fprintf(file, "call double @%s()", simbolo->nome);
+    }
+
 }
+
+// void addFuncaoArgs(FILE *file, lista_args_t *args, simbolo_t **tabela){
+//     printf("Adicionando funcao... \n");
+//     lista_args_t* aux = args;
+//      if (>){
+        
+//      }
+// }

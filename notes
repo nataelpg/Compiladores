@@ -1,5 +1,6 @@
-ignorar input output
-guardar os parametros da funcao
 fprintf direto no .y
 validar numero de argumentos, tipo, ordem
 validar se é referencia no argumento
+
+
+buscar_simbolo deve levar em consideração o escopo pra ver se existe uma variavel global

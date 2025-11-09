@@ -7,6 +7,7 @@
 
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
+typedef enum TipoExpressao_e {E_NUMERICA, E_RELACIONAL} TipoExpressao;
 
 #define TABLE_SIZE 1009
 
@@ -29,6 +30,14 @@ typedef struct lista_simbolos{
     simbolo_t * simbolo;
     struct lista_simbolos * proximo;
 } lista_simbolos_t;
+
+typedef struct termo {
+    TipoValor tipoValor;
+    simbolo_t *simbolo;
+    int num;
+    char *string;
+    TipoExpressao tipoExpressao;
+} termo_t;
 
 int hash(char *nome);
 simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela, int escopo);

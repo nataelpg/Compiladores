@@ -24,6 +24,7 @@ FILE *output;
     TipoValor tipo_valor;
     lista_simbolos_t* lista_simbolos;
     lista_args_t *lista_argumentos;
+    termo_t *termo;
 }
 
 // Lista de TOKENS da gramatica. No caso, apenas simbolos terminais
@@ -43,6 +44,10 @@ FILE *output;
 %type <lista_simbolos> LISTA_DE_IDENTIFICADORES
 %type <lista_argumentos> LISTA_DE_PARAMETROS
 %type <lista_argumentos> ARGUMENTOS
+%type <termo> TERMO
+%type <termo> FATOR
+%type <termo> EXPRESSAO_SIMPLES
+%type <termo> EXPRESSAO
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
@@ -173,29 +178,40 @@ CHAMADA_DE_PROCEDIMENTO: ID
                     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES
                     ;
 
-LISTA_DE_EXPRESSOES: EXPRESSAO
-                   | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO
+LISTA_DE_EXPRESSOES: EXPRESSAO // IMPRIME ARGUMENTOS FUNCAO
+                   | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO // IMPRIME ARGUMENTOS FUNCAO
                    ;
 
-EXPRESSAO: EXPRESSAO_SIMPLES
-         | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES
+EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; }
+         | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES // IMPRIME
          ;
 
-EXPRESSAO_SIMPLES: TERMO
-                 | SINAL TERMO  
-                 | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES 
-                 | EXPRESSAO_SIMPLES MENOS EXPRESSAO_SIMPLES 
-                 | EXPRESSAO_SIMPLES OR EXPRESSAO_SIMPLES 
+EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
+                 | SINAL TERMO // IMPRIME
+                 | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES // IMPRIME
+                 | EXPRESSAO_SIMPLES MENOS EXPRESSAO_SIMPLES // IMPRIME
+                 | EXPRESSAO_SIMPLES OR EXPRESSAO_SIMPLES // IMPRIME
                  ;
 
-TERMO: FATOR
-     | TERMO OPERADOR_MULTIPLICATIVO FATOR
+TERMO: FATOR { $$ = $1; }
+     | TERMO OPERADOR_MULTIPLICATIVO FATOR // IMPRIME
      ;
 
 FATOR: ID
-     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES
+    {
+        termo_t *termo = malloc(sizeof(termo_t));
+        simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
+        termo->simbolo = simbolo;
+        termo->tipoValor = simbolo->tipoValor;
+        termo->tipoExpressao = E_NUMERICA;
+        $$ = termo;
+    }
+     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES {
+        simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
+        addChamadaFuncao(output, tabela, simbolo);
+     }
      | NUM 
-     | ABRE_PARENTESES EXPRESSAO FECHA_PARENTESES 
+     | ABRE_PARENTESES EXPRESSAO FECHA_PARENTESES
      ;
 
 SINAL: MAIS
