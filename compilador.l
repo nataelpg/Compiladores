@@ -46,8 +46,8 @@ REAL    {digitos}\.{digitos}([Ee][+-]?{digitos})?
 ","             { PRINT_VERBOSE("TOKEN: VIRGULA\n"); return VIRGULA; }
 ":="            { PRINT_VERBOSE("TOKEN: OPERADOR_ATRIBUICAO\n"); return OPERADOR_ATRIBUICAO; }
 ":"             { PRINT_VERBOSE("TOKEN: DOIS_PONTOS\n"); return DOIS_PONTOS; }
-"+"             { PRINT_VERBOSE("TOKEN: MAIS\n"); return MAIS; }
-"-"             { PRINT_VERBOSE("TOKEN: MENOS\n"); return MENOS; }
+"+"             { PRINT_VERBOSE("TOKEN: MAIS\n"); yylval.str = strdup(yytext); return MAIS; }
+"-"             { PRINT_VERBOSE("TOKEN: MENOS\n"); yylval.str = strdup(yytext); return MENOS; }
 "*"             { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); yylval.tipo_operacao = OP_MULTIPLICACAO; return OPERADOR_MULTIPLICATIVO; }
 "div"           { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); yylval.tipo_operacao = OP_DIV; return OPERADOR_MULTIPLICATIVO; }
 "mod"           { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); yylval.tipo_operacao = OP_MOD; return OPERADOR_MULTIPLICATIVO; }

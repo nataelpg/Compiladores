@@ -125,7 +125,7 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
     
     // Cria o termo resultado
     termo_t *resultado = malloc(sizeof(termo_t));
-    resultado->tmp = (*t_counter++);
+    resultado->tmp = (*t_counter)++;
     if(operacaoReal) {
         espaco(file, escopo);
         if(tipoOperacao == OP_SOMA)

@@ -35,7 +35,7 @@ int t_counter = 0;
 %token INTEIRO REAL
 %token FUNCTION PROCEDURE BEGIN_TOKEN END 
 %token IF THEN ELSE WHILE DO 
-%token OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL MAIS MENOS OR
+%token OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL OR
 %token ABRE_PARENTESES FECHA_PARENTESES
 %token PONTO_FINAL PONTO_VIRGULA VIRGULA DOIS_PONTOS
 
@@ -44,6 +44,8 @@ int t_counter = 0;
 %token <real_val> REAL_VAL
 %token <str> NUM
 %token <tipo_operacao> OPERADOR_MULTIPLICATIVO
+%token <str> MAIS
+%token <str> MENOS
 
 %type <tipo_valor> TIPO
 %type <lista_simbolos> LISTA_DE_IDENTIFICADORES
@@ -55,6 +57,7 @@ int t_counter = 0;
 %type <termo> EXPRESSAO
 %type <simbolo> VARIAVEL
 %type <simbolo> CABECALHO_DE_SUBPROGRAMA
+%type <str> SINAL
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
@@ -188,7 +191,7 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
          | WHILE EXPRESSAO DO ENUNCIADO 
          ;
 
-VARIAVEL: ID { printf("-- VARIAVEL --: ") ; $$ = buscar_simbolo($1, tabela, escopo_atual); printf("Acessando variavel %s\n", $$->nome); }
+VARIAVEL: ID { $$ = buscar_simbolo($1, tabela, escopo_atual); printf("Acessando variavel %s\n", $$->nome); }
         ;
 
 CHAMADA_DE_PROCEDIMENTO: ID
@@ -206,7 +209,19 @@ EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; printf("Expressao simples com tmp %d\n",
 EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
                  | SINAL TERMO 
                     { 
-                        $$ = $2; 
+                        if(strcmp($1, "-") == 0) {
+                            termo_t *zero = malloc(sizeof(termo_t));
+                            zero->tipoExpressao = E_NUMERICA;
+                            zero->tipoValor = $2->tipoValor;
+                            zero->string = strdup("0");
+                            zero->tmp = t_counter++;
+                            espaco(output, escopo_atual);
+                            fprintf(output, "; convertendo para negativo\n", NULL);
+                            termo_t *res = store_add(output, zero, $2, escopo_atual, &t_counter, OP_SUBTRACAO);
+                            $$ = res; 
+                        } else {
+                            $$ = $2;
+                        } 
                     }
                  | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES 
                  { 
@@ -255,6 +270,7 @@ FATOR: ID
         } else {
             termo->tipoValor = T_INTEIRO;
         }
+        termo->tmp = t_counter++;
         termo->tipoExpressao = E_NUMERICA;
         termo->string = strdup($1);
         $$ = termo;
@@ -262,8 +278,8 @@ FATOR: ID
      | ABRE_PARENTESES EXPRESSAO FECHA_PARENTESES { $$ = $2; }
      ;
 
-SINAL: MAIS
-     | MENOS 
+SINAL: MAIS {$$ = $1; }
+     | MENOS {$$ = $1; }
      ;
 
 %%
