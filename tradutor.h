@@ -7,7 +7,7 @@
 #include <string.h>
 
 void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo);
-termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter);
+termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao);
 void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela);
 void addFuncaoArgs(FILE *file, simbolo_t *simbolo);
 void addIf(FILE *file, simbolo_t **tabela);
@@ -19,5 +19,6 @@ void espaco(FILE *file, int escopo);
 
 void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo);
 void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *expressao);
+termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_counter);
 
 #endif

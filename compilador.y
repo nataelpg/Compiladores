@@ -111,6 +111,7 @@ CABECALHO_DE_SUBPROGRAMA:
     ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
         {   
             simbolo_t *simbolo = adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior 
+            simbolo->tipoValor = $6;
             addFuncao(output, simbolo, tabela);
             $$ = simbolo;
             imprimir_tabela(tabela); 
@@ -204,17 +205,17 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
                  | SINAL TERMO { $$ = $2; } // IMPRIME
                  | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES 
                  { 
-                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter); 
+                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, OP_SOMA); 
                     $$ = res; 
                 }
                  | EXPRESSAO_SIMPLES MENOS EXPRESSAO_SIMPLES
                  {
-                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter); 
+                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, OP_SUBTRACAO); 
                     $$ = res; 
                  }
                  | EXPRESSAO_SIMPLES OR EXPRESSAO_SIMPLES
                  {
-                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter); 
+                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, OP_OR); 
                     $$ = res; 
                  }
                  ;

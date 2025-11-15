@@ -8,6 +8,7 @@
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
 typedef enum TipoExpressao_e {E_NUMERICA, E_COMPOSTA} TipoExpressao;
+typedef enum TipoOperacao_e {OP_SOMA, OP_SUBTRACAO, OP_OR, OP_MULTIPLICACAO, OP_DIV, OP_MOD, OP_AND, OP_DIVISAO} TipoOperacao;
 
 #define TABLE_SIZE 1009
 

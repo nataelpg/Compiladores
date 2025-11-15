@@ -57,7 +57,6 @@ void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo) {
     }
 }
 
-
 void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
     printf("Adicionando atribuição\n");
 
@@ -83,14 +82,10 @@ void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *
     }
 }
 
-termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter) {
+termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao) {
     
-    // Cria símbolo temporário para o resultado
-    termo_t *resultado = malloc(sizeof(termo_t));
-    resultado->tipoExpressao = E_COMPOSTA;
-    resultado->tmp = *t_counter++;
     printf("Adicionando operação de soma\n");
-
+    int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
     // Se for variável global, precisa carregar o valor primeiro
     if(termo1->simbolo != NULL && termo1->simbolo->escopo == 0) {
@@ -100,19 +95,42 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
         load_valor(file, termo2, escopo, t_counter);
     }
 
-    espaco(file, escopo);
-
-    if(termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL) {
-        fprintf(file, "%%tmp%d = fadd double ", resultado->tmp);
+    // Converte inteiros para reais se necessário
+    if(termo1->tipoValor == T_INTEIRO && operacaoReal) {
+        termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
+    }
+    if(termo2->tipoValor == T_INTEIRO && operacaoReal) {
+        termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
+    }
+    
+    // Cria o termo resultado
+    termo_t *resultado = malloc(sizeof(termo_t));
+    resultado->tmp = (*t_counter++);
+    if(operacaoReal) {
+        espaco(file, escopo);
+        if(tipoOperacao == OP_SOMA)
+            fprintf(file, "%%tmp%d = fadd double ", resultado->tmp);
+        else if(tipoOperacao == OP_SUBTRACAO)
+            fprintf(file, "%%tmp%d = fsub double ", resultado->tmp);
         resultado->tipoValor = T_REAL;
     } else {
-        fprintf(file, "%%tmp%d = add i32 ", resultado->tmp);
+        espaco(file, escopo);
+        if(tipoOperacao == OP_SOMA)
+            fprintf(file, "%%tmp%d = add i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_SUBTRACAO)
+            fprintf(file, "%%tmp%d = sub i32 ", resultado->tmp);
         resultado->tipoValor = T_INTEIRO;
     }
 
+
+    // Adiciona os operandos
     if (termo1->tipoValor == T_INTEIRO) {
         if(termo1->simbolo != NULL) {
-            fprintf(file, "%%%s,", termo1->simbolo->nome);
+            if(termo1->simbolo->valor != NULL) {
+                fprintf(file, "%s, ", termo1->simbolo->valor);
+            } else {
+                fprintf(file, "%%%s, ", termo1->simbolo->nome);
+            }
         }
         else if (termo1->string == NULL) {
             fprintf(file, "%%tmp%d, ", termo1->tmp);
@@ -181,17 +199,51 @@ void load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
 
 void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *expressao) {
     if(variavel == NULL || expressao == NULL) {
-        printf("-- Variavel ou expressao nula na atualizacao da tabela\n");
+        printf("Variavel ou expressao nula na atualizacao da tabela\n");
         return;
     }
 
     simbolo_t *funcao = buscar_simbolo(variavel->nome, tabela, variavel->escopo-1);
+    char buffer[64];
+    sprintf(buffer, "%%tmp%d", expressao->tmp);
     if(funcao != NULL) {
         printf("Atualizando valor de retorno da funcao %s\n", funcao->nome);
-        char buffer[64];
-        sprintf(buffer, "%%tmp%d", expressao->tmp);
         funcao->valor = strdup(buffer);
+    } else {
+        printf("Atualizando valor da variavel %s\n", variavel->nome);
+        variavel->valor = strdup(buffer);
     }
+}
+
+termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_counter) {
+    printf("Convertendo inteiro para real\n");
+
+    termo_t *termo_real = malloc(sizeof(termo_t));
+    termo_real->tipoValor = T_REAL;
+    termo_real->tipoExpressao = E_NUMERICA;
+    termo_real->tmp = (*t_counter)++;
+
+    // Se for variável global, precisa carregar o valor primeiro
+    if(termo_int->simbolo != NULL && termo_int->simbolo->escopo == 0) {
+        load_valor(file, termo_int, escopo, t_counter);
+    }
+
+    espaco(file, escopo);
+    fprintf(file, "%%tmp%d = sitofp i32 ", termo_real->tmp);
+
+    if (termo_int->simbolo != NULL) {
+        if(termo_int->simbolo->valor != NULL) {
+            fprintf(file, "%s to double\n", termo_int->simbolo->valor);
+        } else {
+            fprintf(file, "%%%s to double\n", termo_int->simbolo->nome);
+        }
+    } else if (termo_int->string == NULL) {
+        fprintf(file, "%%tmp%d to double\n", termo_int->tmp);
+    } else {
+        fprintf(file, "%s to double\n", termo_int->string);
+    }
+
+    return termo_real;
 }
 
 
