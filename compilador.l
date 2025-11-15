@@ -61,8 +61,8 @@ REAL    {digitos}\.{digitos}([Ee][+-]?{digitos})?
 ">="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
 "or"            { PRINT_VERBOSE("TOKEN: OR\n"); return OR; }
 
-{NUM}           { PRINT_VERBOSE("TOKEN: NUM (%s)\n", yytext); yylval.int_val = atoi(yytext); return NUM; }
-{REAL}          { PRINT_VERBOSE("TOKEN: REAL (%s)\n", yytext); yylval.real_val = atof(yytext); return NUM; }
+{NUM}           { PRINT_VERBOSE("TOKEN: NUM (%s)\n", yytext); yylval.str = strdup(yytext); return NUM; }
+{REAL}          { PRINT_VERBOSE("TOKEN: REAL (%s)\n", yytext); yylval.str = strdup(yytext); return NUM; }
 {ID}            { PRINT_VERBOSE("TOKEN: ID (%s)\n", yytext); yylval.str = strdup(yytext); return ID; }
 
 

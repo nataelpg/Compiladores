@@ -158,8 +158,9 @@ void imprime_lista_argumentos(lista_args_t *lista) {
     }
 }
 
-void adiciona_lista_argumentos_simbolo(simbolo_t **tabela, lista_args_t *lista, char *nome, int escopo) {
+simbolo_t *adiciona_lista_argumentos_simbolo(simbolo_t **tabela, lista_args_t *lista, char *nome, int escopo) {
     simbolo_t *simbolo = buscar_simbolo(nome, tabela, escopo);
     if(simbolo)
         simbolo->lista_argumentos = lista;
+    return simbolo;
 }

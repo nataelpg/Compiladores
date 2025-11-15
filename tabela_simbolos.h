@@ -7,7 +7,7 @@
 
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
-typedef enum TipoExpressao_e {E_NUMERICA, E_RELACIONAL} TipoExpressao;
+typedef enum TipoExpressao_e {E_NUMERICA, E_COMPOSTA} TipoExpressao;
 
 #define TABLE_SIZE 1009
 
@@ -17,6 +17,7 @@ typedef struct simbolo {
     TipoSimbolo tipoSimbolo;
     struct simbolo *proximo;
     int escopo;
+    char *valor;
     struct lista_args *lista_argumentos;
 } simbolo_t;
 
@@ -54,6 +55,6 @@ void imprimir_lista_simbolo(lista_simbolos_t * lista);
 
 void imprime_lista_argumentos(lista_args_t *lista);
 lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoValor tipoValor);
-void adiciona_lista_argumentos_simbolo(simbolo_t **tabela, lista_args_t *lista, char *nome, int escopo);
+simbolo_t *adiciona_lista_argumentos_simbolo(simbolo_t **tabela, lista_args_t *lista, char *nome, int escopo);
 
 #endif

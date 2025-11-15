@@ -11,6 +11,7 @@ void yyerror(const char *s);
 simbolo_t *tabela[TABLE_SIZE];
 int escopo_atual = 0;
 FILE *output;
+int t_counter = 0;
 
 %}
 
@@ -33,13 +34,14 @@ FILE *output;
 %token INTEIRO REAL
 %token FUNCTION PROCEDURE BEGIN_TOKEN END 
 %token IF THEN ELSE WHILE DO 
-%token NUM OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL MAIS MENOS OR OPERADOR_MULTIPLICATIVO
+%token OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL MAIS MENOS OR OPERADOR_MULTIPLICATIVO
 %token ABRE_PARENTESES FECHA_PARENTESES
 %token PONTO_FINAL PONTO_VIRGULA VIRGULA DOIS_PONTOS
 
 %token <str> ID
 %token <num_val> INT_VAL
 %token <real_val> REAL_VAL
+%token <str> NUM
 
 %type <tipo_valor> TIPO
 %type <lista_simbolos> LISTA_DE_IDENTIFICADORES
@@ -50,6 +52,7 @@ FILE *output;
 %type <termo> EXPRESSAO_SIMPLES
 %type <termo> EXPRESSAO
 %type <simbolo> VARIAVEL
+%type <simbolo> CABECALHO_DE_SUBPROGRAMA
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
@@ -87,6 +90,7 @@ DECLARACOES_DE_SUBPROGRAMAS: DECLARACOES_DE_SUBPROGRAMAS DECLARACAO_DE_SUBPROGRA
 
 DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOSTO 
                         { 
+                            fimFuncao(output, $1, escopo_atual);
                             remove_simbolos_escopo(tabela, escopo_atual);
                             escopo_atual--; 
                             printf("Retornando ao escopo %d\n", escopo_atual);
@@ -106,7 +110,9 @@ CABECALHO_DE_SUBPROGRAMA:
         }
     ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
         {   
-            adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior 
+            simbolo_t *simbolo = adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior 
+            addFuncao(output, simbolo, tabela);
+            $$ = simbolo;
             imprimir_tabela(tabela); 
             printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
         }
@@ -119,7 +125,8 @@ CABECALHO_DE_SUBPROGRAMA:
         }
     ARGUMENTOS PONTO_VIRGULA 
         {
-            adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior
+            simbolo_t *simbolo = adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior
+            $$ = simbolo;
             imprimir_tabela(tabela);
             printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
         }
@@ -168,45 +175,52 @@ LISTA_DE_ENUNCIADOS: ENUNCIADO
                    | LISTA_DE_ENUNCIADOS PONTO_VIRGULA ENUNCIADO
                    ;
 
-ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO {
-        termo_t* expressao = malloc(sizeof(termo_t));
-        expressao->tipoValor = T_INTEIRO;
-        expressao->simbolo = $1;
-        //expressao->tmp = 1;
-        expressao->string = strdup("1");
-
-        store_valor(output, expressao, tabela);
-    }
+ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO 
+            {
+                atualiza_valor_tabela(tabela, $1, $3);   
+            }
          | CHAMADA_DE_PROCEDIMENTO
          | ENUNCIADO_COMPOSTO
          | IF EXPRESSAO THEN ENUNCIADO ELSE ENUNCIADO
          | WHILE EXPRESSAO DO ENUNCIADO 
          ;
 
-VARIAVEL: ID { $$ = buscar_simbolo($1, tabela, escopo_atual); printf("Acessando variavel %s\n", $$->nome); }
+VARIAVEL: ID { printf("-- VARIAVEL --: ") ; $$ = buscar_simbolo($1, tabela, escopo_atual); printf("Acessando variavel %s\n", $$->nome); }
         ;
 
 CHAMADA_DE_PROCEDIMENTO: ID
                     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES
                     ;
 
-LISTA_DE_EXPRESSOES: EXPRESSAO // IMPRIME ARGUMENTOS FUNCAO
+LISTA_DE_EXPRESSOES: EXPRESSAO 
                    | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO // IMPRIME ARGUMENTOS FUNCAO
                    ;
 
-EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; }
+EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; printf("Expressao simples com tmp %d\n", $1->tmp); }
          | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES // IMPRIME
          ;
 
 EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
-                 | SINAL TERMO // IMPRIME
-                 | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES // IMPRIME
-                 | EXPRESSAO_SIMPLES MENOS EXPRESSAO_SIMPLES // IMPRIME
-                 | EXPRESSAO_SIMPLES OR EXPRESSAO_SIMPLES // IMPRIME
+                 | SINAL TERMO { $$ = $2; } // IMPRIME
+                 | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES 
+                 { 
+                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter); 
+                    $$ = res; 
+                }
+                 | EXPRESSAO_SIMPLES MENOS EXPRESSAO_SIMPLES
+                 {
+                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter); 
+                    $$ = res; 
+                 }
+                 | EXPRESSAO_SIMPLES OR EXPRESSAO_SIMPLES
+                 {
+                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter); 
+                    $$ = res; 
+                 }
                  ;
 
 TERMO: FATOR { $$ = $1; }
-     | TERMO OPERADOR_MULTIPLICATIVO FATOR // IMPRIME
+     | TERMO OPERADOR_MULTIPLICATIVO FATOR
      ;
 
 FATOR: ID
@@ -215,7 +229,8 @@ FATOR: ID
         simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
         termo->simbolo = simbolo;
         termo->tipoValor = simbolo->tipoValor;
-        termo->tipoExpressao = E_NUMERICA;
+        termo->tipoExpressao = E_COMPOSTA;
+        termo->tmp = t_counter++;
         $$ = termo;
     }
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES {
@@ -223,7 +238,18 @@ FATOR: ID
         addChamadaFuncao(output, tabela, simbolo);
      }
      | NUM 
-     | ABRE_PARENTESES EXPRESSAO FECHA_PARENTESES
+     {
+        termo_t *termo = malloc(sizeof(termo_t));
+        if(strchr($1, '.')) {
+            termo->tipoValor = T_REAL;
+        } else {
+            termo->tipoValor = T_INTEIRO;
+        }
+        termo->tipoExpressao = E_NUMERICA;
+        termo->string = strdup($1);
+        $$ = termo;
+     }
+     | ABRE_PARENTESES EXPRESSAO FECHA_PARENTESES { $$ = $2; }
      ;
 
 SINAL: MAIS
@@ -245,7 +271,7 @@ int main(int argc, char ** argv) {
     } else {
         fprintf(stderr, "Arquivo de entrada nao foi fornecido\n");
     }
-    imprimir_tabela(tabela);
+    printf("\n--------- Analise concluida com sucesso! ---------\n");
     fclose(output);
     return 0;
 }
