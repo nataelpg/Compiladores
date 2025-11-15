@@ -20,5 +20,5 @@ void espaco(FILE *file, int escopo);
 void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo);
 void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *expressao);
 termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_counter);
-
+termo_t *convert_real_to_int(FILE *file, termo_t *termo_double, int escopo, int *t_counter);
 #endif

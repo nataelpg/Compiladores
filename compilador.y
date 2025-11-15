@@ -27,6 +27,7 @@ int t_counter = 0;
     lista_args_t *lista_argumentos;
     termo_t *termo;
     simbolo_t *simbolo;
+    TipoOperacao tipo_operacao;
 }
 
 // Lista de TOKENS da gramatica. No caso, apenas simbolos terminais
@@ -34,7 +35,7 @@ int t_counter = 0;
 %token INTEIRO REAL
 %token FUNCTION PROCEDURE BEGIN_TOKEN END 
 %token IF THEN ELSE WHILE DO 
-%token OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL MAIS MENOS OR OPERADOR_MULTIPLICATIVO
+%token OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL MAIS MENOS OR
 %token ABRE_PARENTESES FECHA_PARENTESES
 %token PONTO_FINAL PONTO_VIRGULA VIRGULA DOIS_PONTOS
 
@@ -42,6 +43,7 @@ int t_counter = 0;
 %token <num_val> INT_VAL
 %token <real_val> REAL_VAL
 %token <str> NUM
+%token <tipo_operacao> OPERADOR_MULTIPLICATIVO
 
 %type <tipo_valor> TIPO
 %type <lista_simbolos> LISTA_DE_IDENTIFICADORES
@@ -202,7 +204,10 @@ EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; printf("Expressao simples com tmp %d\n",
          ;
 
 EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
-                 | SINAL TERMO { $$ = $2; } // IMPRIME
+                 | SINAL TERMO 
+                    { 
+                        $$ = $2; 
+                    }
                  | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES 
                  { 
                     termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, OP_SOMA); 
@@ -222,6 +227,10 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
 
 TERMO: FATOR { $$ = $1; }
      | TERMO OPERADOR_MULTIPLICATIVO FATOR
+        {
+            termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, $2); 
+            $$ = res;    
+        }
      ;
 
 FATOR: ID

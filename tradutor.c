@@ -95,12 +95,32 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
         load_valor(file, termo2, escopo, t_counter);
     }
 
-    // Converte inteiros para reais se necessário
-    if(termo1->tipoValor == T_INTEIRO && operacaoReal) {
-        termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
-    }
-    if(termo2->tipoValor == T_INTEIRO && operacaoReal) {
-        termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
+    if(tipoOperacao == OP_DIVISAO || tipoOperacao == OP_DIV) {
+        // Converte para double se for divisão
+        if(tipoOperacao == OP_DIVISAO) {
+            if(termo1->tipoValor == T_INTEIRO)
+                termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
+            if(termo2->tipoValor == T_INTEIRO)
+                termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
+            operacaoReal = 1;
+        }
+
+        // Converte para inteiro se for divisão inteira
+        if(tipoOperacao == OP_DIV) {
+            if(termo1->tipoValor == T_REAL)
+                termo1 = convert_real_to_int(file, termo1, escopo, t_counter);
+            if(termo2->tipoValor == T_REAL)
+                termo2 = convert_real_to_int(file, termo2, escopo, t_counter);
+            operacaoReal = 0;
+        }
+    } else {
+        // Converte inteiros para reais se necessário
+        if(termo1->tipoValor == T_INTEIRO && operacaoReal) {
+            termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
+        }
+        if(termo2->tipoValor == T_INTEIRO && operacaoReal) {
+            termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
+        }
     }
     
     // Cria o termo resultado
@@ -112,6 +132,14 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
             fprintf(file, "%%tmp%d = fadd double ", resultado->tmp);
         else if(tipoOperacao == OP_SUBTRACAO)
             fprintf(file, "%%tmp%d = fsub double ", resultado->tmp);
+        else if(tipoOperacao == OP_MULTIPLICACAO)
+            fprintf(file, "%%tmp%d = fmul double ", resultado->tmp);
+        else if(tipoOperacao == OP_DIVISAO)
+            fprintf(file, "%%tmp%d = fdiv double ", resultado->tmp);
+        else if(tipoOperacao == OP_MOD)
+            fprintf(file, "%%tmp%d = frem double ", resultado->tmp);
+        else if(tipoOperacao == OP_DIV)
+            fprintf(file, "%%tmp%d = fdiv double ", resultado->tmp);
         resultado->tipoValor = T_REAL;
     } else {
         espaco(file, escopo);
@@ -119,6 +147,14 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
             fprintf(file, "%%tmp%d = add i32 ", resultado->tmp);
         else if(tipoOperacao == OP_SUBTRACAO)
             fprintf(file, "%%tmp%d = sub i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_MULTIPLICACAO)
+            fprintf(file, "%%tmp%d = mul i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_DIVISAO)
+            fprintf(file, "%%tmp%d = sdiv i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_MOD)
+            fprintf(file, "%%tmp%d = srem i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_DIV)
+            fprintf(file, "%%tmp%d = sdiv i32 ", resultado->tmp);
         resultado->tipoValor = T_INTEIRO;
     }
 
@@ -166,7 +202,7 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
             fprintf(file, "%s", termo2->string);
         }
     }
-    fprintf(file, "\n", NULL);
+    fprintf(file, "\n\n", NULL);
     printf("Resultado da soma está em %%tmp%d\n", resultado->tmp);
     return resultado;
 }
@@ -244,6 +280,37 @@ termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_
     }
 
     return termo_real;
+}
+
+termo_t *convert_real_to_int(FILE *file, termo_t *termo_double, int escopo, int *t_counter) {
+    printf("Convertendo real para inteiro\n");
+
+    termo_t *termo_int = malloc(sizeof(termo_t));
+    termo_int->tipoValor = T_INTEIRO;
+    termo_int->tipoExpressao = E_NUMERICA;
+    termo_int->tmp = (*t_counter)++;
+
+    // Se for variável global, precisa carregar o valor primeiro
+    if(termo_double->simbolo != NULL && termo_double->simbolo->escopo == 0) {
+        load_valor(file, termo_double, escopo, t_counter);
+    }
+
+    espaco(file, escopo);
+    fprintf(file, "%%tmp%d = fptosi double ", termo_int->tmp);
+
+    if (termo_double->simbolo != NULL) {
+        if(termo_double->simbolo->valor != NULL) {
+            fprintf(file, "%s to i32\n", termo_double->simbolo->valor);
+        } else {
+            fprintf(file, "%%%s to i32\n", termo_double->simbolo->nome);
+        }
+    } else if (termo_double->string == NULL) {
+        fprintf(file, "%%tmp%d to i32\n", termo_double->tmp);
+    } else {
+        fprintf(file, "%s to i32\n", termo_double->string);
+    }
+
+    return termo_int;
 }
 
 
