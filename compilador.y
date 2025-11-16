@@ -206,7 +206,7 @@ EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; printf("Expressao simples com tmp %d\n",
          | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES // IMPRIME
          ;
 
-EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
+EXPRESSAO_SIMPLES: TERMO { $$ = $1; printf("Termo comum\n"); }
                  | SINAL TERMO 
                     { 
                         if(strcmp($1, "-") == 0) {
@@ -250,13 +250,20 @@ TERMO: FATOR { $$ = $1; }
 
 FATOR: ID
     {
-        termo_t *termo = malloc(sizeof(termo_t));
+        termo_t *termo;
         simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
-        termo->simbolo = simbolo;
-        termo->tipoValor = simbolo->tipoValor;
-        termo->tipoExpressao = E_COMPOSTA;
-        termo->tmp = t_counter++;
-        $$ = termo;
+        if (simbolo != NULL && simbolo->termo != NULL) {
+            termo = simbolo->termo;
+            printf("Usando termo ja existente para variavel %s com tmp %d\n", simbolo->nome, termo->tmp);
+            $$ = termo;
+        } else {
+            termo = malloc(sizeof(termo_t));
+            termo->simbolo = simbolo;
+            termo->tipoValor = simbolo->tipoValor;
+            termo->tipoExpressao = E_COMPOSTA;
+            termo->tmp = t_counter++;
+            $$ = termo;
+        }
     }
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES {
         simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);

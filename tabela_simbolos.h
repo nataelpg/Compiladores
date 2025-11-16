@@ -8,7 +8,9 @@
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
 typedef enum TipoExpressao_e {E_NUMERICA, E_COMPOSTA} TipoExpressao;
-typedef enum TipoOperacao_e {OP_SOMA, OP_SUBTRACAO, OP_OR, OP_MULTIPLICACAO, OP_DIV, OP_MOD, OP_AND, OP_DIVISAO} TipoOperacao;
+typedef enum TipoOperacao_e {OP_SOMA, OP_SUBTRACAO, OP_OR, 
+    OP_MULTIPLICACAO, OP_DIV, OP_MOD, OP_AND, OP_DIVISAO, 
+    OP_IGUAL, OP_DIFERENTE, OP_MENOR, OP_MENOR_IGUAL, OP_MAIOR, OP_MAIOR_IGUAL} TipoOperacao;
 
 #define TABLE_SIZE 1009
 
@@ -20,6 +22,7 @@ typedef struct simbolo {
     int escopo;
     char *valor;
     struct lista_args *lista_argumentos;
+    struct termo *termo;
 } simbolo_t;
 
 typedef struct lista_args {

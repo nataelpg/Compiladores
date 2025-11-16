@@ -86,6 +86,7 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
     
     printf("Adicionando operação de soma\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
+    int operacaoBooleana = tipoOperacao == OP_AND || tipoOperacao == OP_OR;
 
     // Se for variável global, precisa carregar o valor primeiro
     if(termo1->simbolo != NULL && termo1->simbolo->escopo == 0) {
@@ -245,9 +246,11 @@ void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *exp
     if(funcao != NULL) {
         printf("Atualizando valor de retorno da funcao %s\n", funcao->nome);
         funcao->valor = strdup(buffer);
+        funcao->termo = expressao;
     } else {
-        printf("Atualizando valor da variavel %s\n", variavel->nome);
+        printf("Atualizando valor da variavel %s  com o valor %s\n", variavel->nome, buffer);
         variavel->valor = strdup(buffer);
+        variavel->termo = expressao;
     }
 }
 
