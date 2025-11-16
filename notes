@@ -6,6 +6,7 @@ validar se é referencia no argumento
 buscar_simbolo deve levar em consideração o escopo pra ver se existe uma variavel global
 
 
+arrumar atribuição - variaveis globais e stack
 transformação em booleano
 variaveis globais
 alloca - quando usar?

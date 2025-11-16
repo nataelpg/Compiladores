@@ -57,16 +57,9 @@ void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo) {
     }
 }
 
-void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
-    printf("Adicionando atribuição\n");
-
-    if(expressao == NULL) {
-        printf("-- Expressao nula na atribuicao\n");
-        return;
-    }
-
+void store_local(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
+    printf("store_local\n");
     espaco(file, escopo);
-    
     if (expressao->string == NULL) {
         if (expressao->tipoValor == T_INTEIRO) {
             fprintf(file, "store i32 %%tmp%d, i32* %%%s\n", expressao->tmp, variavel->nome);
@@ -80,6 +73,38 @@ void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *
             fprintf(file, "store double %s, double* %%%s\n", expressao->string, variavel->nome);
         }
     }
+}
+
+void store_global(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
+    printf("store_global\n");
+    espaco(file, escopo);
+    if (expressao->string == NULL) {
+        if (expressao->tipoValor == T_INTEIRO) {
+            fprintf(file, "store i32 %%tmp%d, i32* @%s\n", expressao->tmp, variavel->nome);
+        } else if (expressao->tipoValor == T_REAL) {
+            fprintf(file, "store double %%tmp%d, double* @%s\n", expressao->tmp, variavel->nome);
+        }
+    } else {
+        if (expressao->tipoValor == T_INTEIRO) {
+            fprintf(file, "store i32 %s, i32* @%s\n", expressao->string, variavel->nome);
+        } else if (expressao->tipoValor == T_REAL) {
+            fprintf(file, "store double %s, double* @%s\n", expressao->string, variavel->nome);
+        }
+    }
+}
+
+void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
+    printf("Adicionando atribuição\n");
+
+    if(expressao == NULL) {
+        printf("-- Expressao nula na atribuicao\n");
+        return;
+    }
+
+    if(variavel->escopo == 0)
+        store_global(file, expressao, tabela, variavel, escopo);
+    else
+        store_local(file, expressao, tabela, variavel, escopo);
 }
 
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao) {    
@@ -213,10 +238,12 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
     // Se for variável global, precisa carregar o valor primeiro
-    if(termo1->simbolo != NULL && termo1->simbolo->escopo == 0) {
+    if(termo1->simbolo && termo1->simbolo->escopo == 0) {
+        printf("--- termo1 é global\n");
         termo1 = load_valor(file, termo1, escopo, t_counter);
     }
-    if(termo2->simbolo != NULL && termo2->simbolo->escopo == 0) {
+    if(termo2->simbolo && termo2->simbolo->escopo == 0) {
+        printf("--- termo2 é global\n");
         termo2 = load_valor(file, termo2, escopo, t_counter);
     }
 
@@ -329,6 +356,7 @@ void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *exp
         printf("Variavel ou expressao nula na atualizacao da tabela\n");
         return;
     }
+    printf("Atualizando valor da tabela para %s\n", variavel->nome);
 
     simbolo_t *funcao = buscar_simbolo(variavel->nome, tabela, variavel->escopo-1);
     char buffer[64];
@@ -337,10 +365,15 @@ void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *exp
         printf("Atualizando valor de retorno da funcao %s\n", funcao->nome);
         funcao->valor = strdup(buffer);
         funcao->termo = expressao;
+        expressao->simbolo = funcao;
+
+        variavel->termo = expressao;
+        variavel->valor = strdup(buffer);
     } else {
         printf("Atualizando valor da variavel %s  com o valor %s\n", variavel->nome, buffer);
         variavel->valor = strdup(buffer);
         variavel->termo = expressao;
+        expressao->simbolo = variavel;
     }
 }
 
@@ -410,6 +443,7 @@ void addMain(FILE *file) {
 }
 
 void addBloco(FILE *file, int b_counter, TipoBloco tipoBloco) {
+    printf("Adiciona bloco\n");
     if(tipoBloco == B_THEN) {
         fprintf(file, "then%d:\n", b_counter);
     } else if(tipoBloco == B_ELSE) {

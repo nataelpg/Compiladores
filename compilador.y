@@ -108,9 +108,7 @@ CABECALHO_DE_SUBPROGRAMA:
     FUNCTION ID 
         {
             simbolo_t *simbolo1 = novo_simbolo($2, T_FUNCAO, escopo_atual);
-            simbolo_t *simbolo2 = novo_simbolo($2, T_VARIAVEL, escopo_atual+1);
             inserir_simbolo(simbolo1, tabela);
-            inserir_simbolo(simbolo2, tabela);
             escopo_atual++;
             printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
             imprimir_tabela(tabela); 
@@ -185,7 +183,9 @@ LISTA_DE_ENUNCIADOS: ENUNCIADO
 
 ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO 
             {
-                atualiza_valor_tabela(tabela, $1, $3);   
+                atualiza_valor_tabela(tabela, $1, $3);
+                if($1->tipoSimbolo == T_VARIAVEL)
+                    store(output, $3, tabela, $1, escopo_atual);
             }
          | CHAMADA_DE_PROCEDIMENTO
          | ENUNCIADO_COMPOSTO
@@ -209,7 +209,18 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
          | WHILE EXPRESSAO DO ENUNCIADO
          ;
 
-VARIAVEL: ID { $$ = buscar_simbolo($1, tabela, escopo_atual); printf("Acessando variavel %s\n", $$->nome); }
+VARIAVEL: ID 
+        { 
+            simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
+            if(!simbolo) {
+                simbolo = buscar_simbolo($1, tabela, 0);
+                if(simbolo->tipoSimbolo == T_FUNCAO)
+                    $$ = simbolo;
+                else
+                    simbolo = NULL;
+            }
+            $$ = simbolo;
+        }
         ;
 
 CHAMADA_DE_PROCEDIMENTO: ID
@@ -220,7 +231,7 @@ LISTA_DE_EXPRESSOES: EXPRESSAO
                    | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO // IMPRIME ARGUMENTOS FUNCAO
                    ;
 
-EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; printf("Expressao simples com tmp %d\n", $1->tmp); }
+EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; }
          | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES
             {
                 termo_t *res = operacao_relacional(output, $1, $3, escopo_atual, &t_counter, $2); 
@@ -228,7 +239,7 @@ EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; printf("Expressao simples com tmp %d\n",
             }
          ;
 
-EXPRESSAO_SIMPLES: TERMO { $$ = $1; printf("Termo comum\n"); }
+EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
                  | SINAL TERMO 
                     { 
                         if(strcmp($1, "-") == 0) {
@@ -280,14 +291,12 @@ FATOR: ID
         if (simbolo != NULL && simbolo->termo != NULL) {
             termo = simbolo->termo;
             $$ = termo;
-            printf("Usando termo ja existente para variavel %s com tmp %d\n", simbolo->nome, termo->tmp);
         } else {
             termo = malloc(sizeof(termo_t));
             termo->simbolo = simbolo;
             termo->tipoValor = simbolo->tipoValor;
             termo->tmp = t_counter++;
             $$ = termo;
-            printf("Criando termo para variavel %s\n", $1);
         }
     }
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES {

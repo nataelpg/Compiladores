@@ -7,6 +7,6 @@ begin
    then
        b := a + 5
    else
-       b := a + 50;
+       b := b + a + 50;
    write(b)
 end.

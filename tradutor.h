@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo);
+void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo);
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao);
 void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela);
 void addFuncaoArgs(FILE *file, simbolo_t *simbolo);
