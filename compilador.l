@@ -53,12 +53,12 @@ REAL    {digitos}\.{digitos}([Ee][+-]?{digitos})?
 "mod"           { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); yylval.tipo_operacao = OP_MOD; return OPERADOR_MULTIPLICATIVO; }
 "and"           { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); yylval.tipo_operacao = OP_AND; return OPERADOR_MULTIPLICATIVO; }
 "/"             { PRINT_VERBOSE("TOKEN: OPERADOR_MULTIPLICATIVO\n"); yylval.tipo_operacao = OP_DIVISAO; return OPERADOR_MULTIPLICATIVO; }
-"="             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-"<>"            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-"<"             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-"<="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-">"             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
-">="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); return OPERADOR_RELACIONAL; }
+"="             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); yylval.tipo_operacao = OP_IGUAL; return OPERADOR_RELACIONAL; }
+"<>"            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); yylval.tipo_operacao = OP_DIFERENTE; return OPERADOR_RELACIONAL; }
+"<"             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); yylval.tipo_operacao = OP_MENOR; return OPERADOR_RELACIONAL; }
+"<="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); yylval.tipo_operacao = OP_MENOR_IGUAL; return OPERADOR_RELACIONAL; }
+">"             { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); yylval.tipo_operacao = OP_MAIOR; return OPERADOR_RELACIONAL; }
+">="            { PRINT_VERBOSE("TOKEN: OPERADOR_RELACIONAL\n"); yylval.tipo_operacao = OP_MAIOR_IGUAL; return OPERADOR_RELACIONAL; }
 "or"            { PRINT_VERBOSE("TOKEN: OR\n"); return OR; }
 
 {NUM}           { PRINT_VERBOSE("TOKEN: NUM (%s)\n", yytext); yylval.str = strdup(yytext); return NUM; }

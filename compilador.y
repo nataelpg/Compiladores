@@ -12,6 +12,7 @@ simbolo_t *tabela[TABLE_SIZE];
 int escopo_atual = 0;
 FILE *output;
 int t_counter = 0;
+int b_counter = 0;
 
 %}
 
@@ -35,7 +36,7 @@ int t_counter = 0;
 %token INTEIRO REAL
 %token FUNCTION PROCEDURE BEGIN_TOKEN END 
 %token IF THEN ELSE WHILE DO 
-%token OPERADOR_ATRIBUICAO OPERADOR_RELACIONAL OR
+%token OPERADOR_ATRIBUICAO OR
 %token ABRE_PARENTESES FECHA_PARENTESES
 %token PONTO_FINAL PONTO_VIRGULA VIRGULA DOIS_PONTOS
 
@@ -46,6 +47,7 @@ int t_counter = 0;
 %token <tipo_operacao> OPERADOR_MULTIPLICATIVO
 %token <str> MAIS
 %token <str> MENOS
+%token <tipo_operacao> OPERADOR_RELACIONAL
 
 %type <tipo_valor> TIPO
 %type <lista_simbolos> LISTA_DE_IDENTIFICADORES
@@ -65,10 +67,10 @@ int t_counter = 0;
 %%
 
 PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES PONTO_VIRGULA { imprimir_tabela(tabela); }
-        DECLARACOES 
-        DECLARACOES_DE_SUBPROGRAMAS 
+        DECLARACOES
+        DECLARACOES_DE_SUBPROGRAMAS { addMain(output); }
         ENUNCIADO_COMPOSTO 
-        PONTO_FINAL
+        PONTO_FINAL { addEnd(output); }
         ;
 
 LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo($1, T_VARIAVEL, escopo_atual)); }
@@ -170,7 +172,7 @@ LISTA_DE_PARAMETROS:
     ;
 
 
-ENUNCIADO_COMPOSTO: BEGIN_TOKEN ENUNCIADOS_OPCIONAIS END
+ENUNCIADO_COMPOSTO: BEGIN_TOKEN { fprintf(output, ""); } ENUNCIADOS_OPCIONAIS END
                   ;
 
 ENUNCIADOS_OPCIONAIS: LISTA_DE_ENUNCIADOS
@@ -187,8 +189,24 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
             }
          | CHAMADA_DE_PROCEDIMENTO
          | ENUNCIADO_COMPOSTO
-         | IF EXPRESSAO THEN ENUNCIADO ELSE ENUNCIADO
-         | WHILE EXPRESSAO DO ENUNCIADO 
+         | IF EXPRESSAO
+                {
+                    addBranchIfElse(output, $2, $2->tmp);
+                }  
+            THEN 
+                {
+                    addBloco(output, $2->tmp, B_THEN); 
+                } 
+            ENUNCIADO { addBranchLabel(output, $2->tmp, BRANCH_END); } ELSE 
+                {
+                    addBloco(output, $2->tmp, B_ELSE); 
+                } 
+            ENUNCIADO 
+                {
+                    addBranchLabel(output, $2->tmp, BRANCH_END);
+                    addBloco(output, $2->tmp, B_END); 
+                }
+         | WHILE EXPRESSAO DO ENUNCIADO
          ;
 
 VARIAVEL: ID { $$ = buscar_simbolo($1, tabela, escopo_atual); printf("Acessando variavel %s\n", $$->nome); }
@@ -203,7 +221,11 @@ LISTA_DE_EXPRESSOES: EXPRESSAO
                    ;
 
 EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; printf("Expressao simples com tmp %d\n", $1->tmp); }
-         | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES // IMPRIME
+         | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES
+            {
+                termo_t *res = operacao_relacional(output, $1, $3, escopo_atual, &t_counter, $2); 
+                $$ = res; 
+            }
          ;
 
 EXPRESSAO_SIMPLES: TERMO { $$ = $1; printf("Termo comum\n"); }
@@ -211,13 +233,12 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; printf("Termo comum\n"); }
                     { 
                         if(strcmp($1, "-") == 0) {
                             termo_t *zero = malloc(sizeof(termo_t));
-                            zero->tipoExpressao = E_NUMERICA;
                             zero->tipoValor = $2->tipoValor;
                             zero->string = strdup("0");
                             zero->tmp = t_counter++;
                             espaco(output, escopo_atual);
                             fprintf(output, "; convertendo para negativo\n", NULL);
-                            termo_t *res = store_add(output, zero, $2, escopo_atual, &t_counter, OP_SUBTRACAO);
+                            termo_t *res = operacao_numerica(output, zero, $2, escopo_atual, &t_counter, OP_SUBTRACAO);
                             $$ = res; 
                         } else {
                             $$ = $2;
@@ -225,17 +246,17 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; printf("Termo comum\n"); }
                     }
                  | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES 
                  { 
-                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, OP_SOMA); 
+                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_SOMA); 
                     $$ = res; 
                 }
                  | EXPRESSAO_SIMPLES MENOS EXPRESSAO_SIMPLES
                  {
-                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, OP_SUBTRACAO); 
+                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_SUBTRACAO); 
                     $$ = res; 
                  }
                  | EXPRESSAO_SIMPLES OR EXPRESSAO_SIMPLES
                  {
-                    termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, OP_OR); 
+                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_OR); 
                     $$ = res; 
                  }
                  ;
@@ -243,7 +264,7 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; printf("Termo comum\n"); }
 TERMO: FATOR { $$ = $1; }
      | TERMO OPERADOR_MULTIPLICATIVO FATOR
         {
-            termo_t *res = store_add(output, $1, $3, escopo_atual, &t_counter, $2); 
+            termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, $2); 
             $$ = res;    
         }
      ;
@@ -251,18 +272,22 @@ TERMO: FATOR { $$ = $1; }
 FATOR: ID
     {
         termo_t *termo;
-        simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
+        simbolo_t *simbolo;
+        simbolo = buscar_simbolo($1, tabela, escopo_atual);
+        if(!simbolo)
+            simbolo = buscar_simbolo($1, tabela, 0);
+
         if (simbolo != NULL && simbolo->termo != NULL) {
             termo = simbolo->termo;
-            printf("Usando termo ja existente para variavel %s com tmp %d\n", simbolo->nome, termo->tmp);
             $$ = termo;
+            printf("Usando termo ja existente para variavel %s com tmp %d\n", simbolo->nome, termo->tmp);
         } else {
             termo = malloc(sizeof(termo_t));
             termo->simbolo = simbolo;
             termo->tipoValor = simbolo->tipoValor;
-            termo->tipoExpressao = E_COMPOSTA;
             termo->tmp = t_counter++;
             $$ = termo;
+            printf("Criando termo para variavel %s\n", $1);
         }
     }
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES {
@@ -278,7 +303,6 @@ FATOR: ID
             termo->tipoValor = T_INTEIRO;
         }
         termo->tmp = t_counter++;
-        termo->tipoExpressao = E_NUMERICA;
         termo->string = strdup($1);
         $$ = termo;
      }

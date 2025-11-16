@@ -7,18 +7,28 @@
 #include <string.h>
 
 void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo);
-termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao);
+termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao);
 void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela);
 void addFuncaoArgs(FILE *file, simbolo_t *simbolo);
 void addIf(FILE *file, simbolo_t **tabela);
 void addWhile(FILE *file, int escopo, simbolo_t **tabela);
 void addVarGlobal(FILE *file, lista_simbolos_t *lista);
 void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo);
-void load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter);
+termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter);
 void espaco(FILE *file, int escopo);
 
 void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo);
 void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *expressao);
 termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_counter);
 termo_t *convert_real_to_int(FILE *file, termo_t *termo_double, int escopo, int *t_counter);
+
+termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao);
+
+void addMain(FILE *file);
+void addEnd(FILE *file);
+
+void addBloco(FILE *file, int b_counter, TipoBloco tipoBloco);
+void addBranchLabel(FILE *file, int b_counter, TipoBranch tipoBranch);
+void addBranchIfElse(FILE *file, termo_t *termo, int b_counter);
+
 #endif

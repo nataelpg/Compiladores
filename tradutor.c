@@ -82,18 +82,16 @@ void store_valor(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *
     }
 }
 
-termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao) {
-    
+termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao) {    
     printf("Adicionando operação de soma\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
-    int operacaoBooleana = tipoOperacao == OP_AND || tipoOperacao == OP_OR;
 
     // Se for variável global, precisa carregar o valor primeiro
     if(termo1->simbolo != NULL && termo1->simbolo->escopo == 0) {
-        load_valor(file, termo1, escopo, t_counter);
+        termo1 = load_valor(file, termo1, escopo, t_counter);
     }
     if(termo2->simbolo != NULL && termo2->simbolo->escopo == 0) {
-        load_valor(file, termo2, escopo, t_counter);
+        termo2 = load_valor(file, termo2, escopo, t_counter);
     }
 
     if(tipoOperacao == OP_DIVISAO || tipoOperacao == OP_DIV) {
@@ -127,6 +125,7 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
     // Cria o termo resultado
     termo_t *resultado = malloc(sizeof(termo_t));
     resultado->tmp = (*t_counter)++;
+    resultado->tipoExpressao = E_NUMERICA;
     if(operacaoReal) {
         espaco(file, escopo);
         if(tipoOperacao == OP_SOMA)
@@ -208,6 +207,90 @@ termo_t *store_add(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int
     return resultado;
 }
 
+termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao) {
+    
+    printf("Adicionando operação relacional\n");
+    int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
+
+    // Se for variável global, precisa carregar o valor primeiro
+    if(termo1->simbolo != NULL && termo1->simbolo->escopo == 0) {
+        termo1 = load_valor(file, termo1, escopo, t_counter);
+    }
+    if(termo2->simbolo != NULL && termo2->simbolo->escopo == 0) {
+        termo2 = load_valor(file, termo2, escopo, t_counter);
+    }
+
+    if(operacaoReal) {
+        // Converte para double
+        if(termo1->tipoValor == T_INTEIRO)
+            termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
+        if(termo2->tipoValor == T_INTEIRO)
+            termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
+    } else {
+        // Converte para inteiro
+        if(termo1->tipoValor == T_REAL)
+            termo1 = convert_real_to_int(file, termo1, escopo, t_counter);
+        if(termo2->tipoValor == T_REAL)
+            termo2 = convert_real_to_int(file, termo2, escopo, t_counter);
+    }
+
+    // Cria o termo resultado
+    termo_t *resultado = malloc(sizeof(termo_t));
+    resultado->tmp = (*t_counter)++;
+    resultado->tipoExpressao = E_RELACIONAL;
+    espaco(file, escopo);
+    if(operacaoReal) {
+        if(tipoOperacao == OP_IGUAL)
+            fprintf(file, "%%tmp%d = fcmp oeq double ", resultado->tmp);
+        else if(tipoOperacao == OP_DIFERENTE)
+            fprintf(file, "%%tmp%d = fcmp one double ", resultado->tmp);
+        else if(tipoOperacao == OP_MENOR)
+            fprintf(file, "%%tmp%d = fcmp olt double ", resultado->tmp);
+        else if(tipoOperacao == OP_MENOR_IGUAL)
+            fprintf(file, "%%tmp%d = fcmp ole double ", resultado->tmp);
+        else if(tipoOperacao == OP_MAIOR)
+            fprintf(file, "%%tmp%d = fcmp ogt double ", resultado->tmp);
+        else if(tipoOperacao == OP_MAIOR_IGUAL)
+            fprintf(file, "%%tmp%d = fcmp oge double ", resultado->tmp);
+    } else {
+        if(tipoOperacao == OP_IGUAL)
+            fprintf(file, "%%tmp%d = icmp eq i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_DIFERENTE)
+            fprintf(file, "%%tmp%d = icmp ne i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_MENOR)
+            fprintf(file, "%%tmp%d = icmp slt i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_MENOR_IGUAL)
+            fprintf(file, "%%tmp%d = icmp sle i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_MAIOR)
+            fprintf(file, "%%tmp%d = icmp sgt i32 ", resultado->tmp);
+        else if(tipoOperacao == OP_MAIOR_IGUAL)
+            fprintf(file, "%%tmp%d = icmp sge i32 ", resultado->tmp);
+    }
+
+    // Adiciona os operandos
+    if(termo1->simbolo != NULL) {
+        fprintf(file, "%%%s, ", termo1->simbolo->nome);
+    }
+    else if (termo1->string == NULL) {
+        fprintf(file, "%%tmp%d, ", termo1->tmp);
+    } else {
+        fprintf(file, "%s, ", termo1->string);
+    }
+
+    if(termo2->simbolo != NULL) {
+        fprintf(file, "%%%s", termo2->simbolo->nome);
+    }
+    else if (termo2->string == NULL) {
+        fprintf(file, "%%tmp%d", termo2->tmp);
+    } else {
+        fprintf(file, "%s", termo2->string);
+    }
+
+    fprintf(file, "\n\n", NULL);
+    printf("Resultado da operação booleana está em %%tmp%d\n", resultado->tmp);
+    return resultado;
+}
+
 void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
     espaco(file, escopo);
     if(simbolo->tipoValor == T_INTEIRO) {
@@ -218,20 +301,27 @@ void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
     fprintf(file, "\n}\n", NULL);
 }
 
-void load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
+termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
     printf("Adicionando load de valor\n");
-    
+        
     if(termo->simbolo == NULL) {
-        return;
+        return termo;
     }
+    
+    termo_t *novo_termo = malloc(sizeof(termo_t));
+    novo_termo->tipoValor = termo->tipoValor;
+    novo_termo->tmp = (*t_counter)++;
+    termo->simbolo->termo = novo_termo;
 
     espaco(file, escopo);
 
     if (termo->tipoValor == T_INTEIRO) {
-        fprintf(file, "%%tmp%d = load i32, i32* %%%s\n", termo->tmp, termo->simbolo->nome);
+        fprintf(file, "%%tmp%d = load i32, i32* @%s\n", novo_termo->tmp, termo->simbolo->nome);
     } else if (termo->tipoValor == T_REAL) {
-        fprintf(file, "%%tmp%d = load double, double* %%%s\n", termo->tmp, termo->simbolo->nome);
+        fprintf(file, "%%tmp%d = load double, double* @%s\n", novo_termo->tmp, termo->simbolo->nome);
     }
+
+    return novo_termo;
 }
 
 void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *expressao) {
@@ -259,12 +349,11 @@ termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_
 
     termo_t *termo_real = malloc(sizeof(termo_t));
     termo_real->tipoValor = T_REAL;
-    termo_real->tipoExpressao = E_NUMERICA;
     termo_real->tmp = (*t_counter)++;
 
     // Se for variável global, precisa carregar o valor primeiro
     if(termo_int->simbolo != NULL && termo_int->simbolo->escopo == 0) {
-        load_valor(file, termo_int, escopo, t_counter);
+        termo_int = load_valor(file, termo_int, escopo, t_counter);
     }
 
     espaco(file, escopo);
@@ -290,12 +379,11 @@ termo_t *convert_real_to_int(FILE *file, termo_t *termo_double, int escopo, int 
 
     termo_t *termo_int = malloc(sizeof(termo_t));
     termo_int->tipoValor = T_INTEIRO;
-    termo_int->tipoExpressao = E_NUMERICA;
     termo_int->tmp = (*t_counter)++;
 
     // Se for variável global, precisa carregar o valor primeiro
     if(termo_double->simbolo != NULL && termo_double->simbolo->escopo == 0) {
-        load_valor(file, termo_double, escopo, t_counter);
+        termo_double = load_valor(file, termo_double, escopo, t_counter);
     }
 
     espaco(file, escopo);
@@ -316,16 +404,38 @@ termo_t *convert_real_to_int(FILE *file, termo_t *termo_double, int escopo, int 
     return termo_int;
 }
 
+void addMain(FILE *file) {
+    fprintf(file, "define i32 @main() {\n", NULL);
+    fprintf(file, "entry:\n");
+}
 
-// void addFuncaoArgs(FILE *file, lista_args_t *args, simbolo_t **tabela){
-//     printf("Adicionando funcao... \n");
-//     lista_args_t* aux = args;
-//      if (>){
-        
-//      }
-// }
+void addBloco(FILE *file, int b_counter, TipoBloco tipoBloco) {
+    if(tipoBloco == B_THEN) {
+        fprintf(file, "then%d:\n", b_counter);
+    } else if(tipoBloco == B_ELSE) {
+        fprintf(file, "else%d:\n", b_counter);
+    } else if(tipoBloco == B_END) {
+        fprintf(file, "end%d:\n", b_counter);
+    } else if(tipoBloco == B_WHILE_COND)
+        fprintf(file, "w_cond%d:\n", b_counter);
 
+}
 
+void addEnd(FILE *file) {
+    fprintf(file, "ret i32 0\n", NULL);
+    fprintf(file, "}\n", NULL);
+}
+
+void addBranchLabel(FILE *file, int b_counter, TipoBranch tipoBranch) {
+    if(tipoBranch == BRANCH_END)
+        fprintf(file, "br label %%end%d\n", b_counter);
+    else if(tipoBranch == BRANCH_COND)
+        fprintf(file, "br label %%cond%d\n", b_counter);
+}
+
+void addBranchIfElse(FILE *file, termo_t *termo, int b_counter) {
+    fprintf(file, "br i1 %%tmp%d, label %%then%d, label %%else%d\n", termo->tmp, b_counter, b_counter);
+}
 
 
 // ----------- AUXILIARES -----------

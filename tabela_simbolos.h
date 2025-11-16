@@ -7,10 +7,13 @@
 
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
-typedef enum TipoExpressao_e {E_NUMERICA, E_COMPOSTA} TipoExpressao;
+typedef enum TipoExpressao_e {E_NUMERICA, E_RELACIONAL} TipoExpressao;
 typedef enum TipoOperacao_e {OP_SOMA, OP_SUBTRACAO, OP_OR, 
     OP_MULTIPLICACAO, OP_DIV, OP_MOD, OP_AND, OP_DIVISAO, 
     OP_IGUAL, OP_DIFERENTE, OP_MENOR, OP_MENOR_IGUAL, OP_MAIOR, OP_MAIOR_IGUAL} TipoOperacao;
+
+typedef enum TipoBloco_e {B_THEN, B_ELSE, B_WHILE_COND, B_WHILE_CORPO, B_END} TipoBloco;
+typedef enum TipoBranch_e {BRANCH_END, BRANCH_COND, BRANCH_CORPO} TipoBranch;
 
 #define TABLE_SIZE 1009
 
