@@ -47,6 +47,10 @@ typedef struct termo {
     TipoExpressao tipoExpressao;
 } termo_t;
 
+typedef struct bloco {
+    int tmp;
+}bloco_t;
+
 int hash(char *nome);
 simbolo_t *buscar_simbolo(char *nome, simbolo_t **tabela, int escopo);
 simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela);

@@ -444,14 +444,16 @@ void addMain(FILE *file) {
 
 void addBloco(FILE *file, int b_counter, TipoBloco tipoBloco) {
     printf("Adiciona bloco\n");
-    if(tipoBloco == B_THEN) {
+    if(tipoBloco == B_THEN)
         fprintf(file, "then%d:\n", b_counter);
-    } else if(tipoBloco == B_ELSE) {
+    else if(tipoBloco == B_ELSE)
         fprintf(file, "else%d:\n", b_counter);
-    } else if(tipoBloco == B_END) {
+    else if(tipoBloco == B_END)
         fprintf(file, "end%d:\n", b_counter);
-    } else if(tipoBloco == B_WHILE_COND)
+    else if(tipoBloco == B_WHILE_COND)
         fprintf(file, "w_cond%d:\n", b_counter);
+    else if(tipoBloco == B_WHILE_CORPO)
+        fprintf(file, "w_corpo%d:\n", b_counter);
 
 }
 
@@ -464,13 +466,16 @@ void addBranchLabel(FILE *file, int b_counter, TipoBranch tipoBranch) {
     if(tipoBranch == BRANCH_END)
         fprintf(file, "br label %%end%d\n", b_counter);
     else if(tipoBranch == BRANCH_COND)
-        fprintf(file, "br label %%cond%d\n", b_counter);
+        fprintf(file, "br label %%w_cond%d\n", b_counter);
 }
 
 void addBranchIfElse(FILE *file, termo_t *termo, int b_counter) {
     fprintf(file, "br i1 %%tmp%d, label %%then%d, label %%else%d\n", termo->tmp, b_counter, b_counter);
 }
 
+void addBranchWhile(FILE *file, termo_t *termo, int b_counter) {
+    fprintf(file, "br i1 %%tmp%d, label %%w_corpo%d, label %%end%d\n", termo->tmp, b_counter, b_counter);
+}
 
 // ----------- AUXILIARES -----------
 

@@ -29,13 +29,14 @@ int b_counter = 0;
     termo_t *termo;
     simbolo_t *simbolo;
     TipoOperacao tipo_operacao;
+    bloco_t *bloco;
 }
 
 // Lista de TOKENS da gramatica. No caso, apenas simbolos terminais
 %token PROGRAM VAR 
 %token INTEIRO REAL
 %token FUNCTION PROCEDURE BEGIN_TOKEN END 
-%token IF THEN ELSE WHILE DO 
+%token IF THEN ELSE DO 
 %token OPERADOR_ATRIBUICAO OR
 %token ABRE_PARENTESES FECHA_PARENTESES
 %token PONTO_FINAL PONTO_VIRGULA VIRGULA DOIS_PONTOS
@@ -48,6 +49,7 @@ int b_counter = 0;
 %token <str> MAIS
 %token <str> MENOS
 %token <tipo_operacao> OPERADOR_RELACIONAL
+%token <bloco> WHILE
 
 %type <tipo_valor> TIPO
 %type <lista_simbolos> LISTA_DE_IDENTIFICADORES
@@ -206,7 +208,22 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
                     addBranchLabel(output, $2->tmp, BRANCH_END);
                     addBloco(output, $2->tmp, B_END); 
                 }
-         | WHILE EXPRESSAO DO ENUNCIADO
+         | WHILE 
+                { 
+                    $1->tmp = b_counter++; 
+                    addBranchLabel(output, $1->tmp, BRANCH_COND);
+                    addBloco(output, $1->tmp, B_WHILE_COND); 
+                } 
+            EXPRESSAO DO
+                {
+                    addBranchWhile(output, $3, $1->tmp);
+                    addBloco(output, $1->tmp, B_WHILE_CORPO);
+                } 
+             ENUNCIADO
+                {
+                    addBranchLabel(output, $1->tmp, BRANCH_COND);
+                    addBloco(output, $1->tmp, B_END);
+                }
          ;
 
 VARIAVEL: ID 

@@ -37,7 +37,7 @@ REAL    {digitos}\.{digitos}([Ee][+-]?{digitos})?
 "if"            { PRINT_VERBOSE("TOKEN: IF\n"); return IF; }
 "then"          { PRINT_VERBOSE("TOKEN: THEN\n"); return THEN; }
 "else"          { PRINT_VERBOSE("TOKEN: ELSE\n"); return ELSE; }
-"while"         { PRINT_VERBOSE("TOKEN: WHILE\n"); return WHILE; }
+"while"         { PRINT_VERBOSE("TOKEN: WHILE\n"); yylval.bloco = malloc(sizeof(bloco_t)); return WHILE; }
 "do"            { PRINT_VERBOSE("TOKEN: DO\n"); return DO; }
 "("             { PRINT_VERBOSE("TOKEN: ABRE_PARENTESES\n"); return ABRE_PARENTESES; }
 ")"             { PRINT_VERBOSE("TOKEN: FECHA_PARENTESES\n"); return FECHA_PARENTESES; }

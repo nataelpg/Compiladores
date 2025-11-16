@@ -30,5 +30,5 @@ void addEnd(FILE *file);
 void addBloco(FILE *file, int b_counter, TipoBloco tipoBloco);
 void addBranchLabel(FILE *file, int b_counter, TipoBranch tipoBranch);
 void addBranchIfElse(FILE *file, termo_t *termo, int b_counter);
-
+void addBranchWhile(FILE *file, termo_t *termo, int b_counter);
 #endif
