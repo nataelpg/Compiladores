@@ -7,3 +7,5 @@ buscar_simbolo deve levar em consideração o escopo pra ver se existe uma varia
 
 
 alloca - quando usar?
+
+funcoes sempre no escopo 0?

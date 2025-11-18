@@ -51,9 +51,9 @@ void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo) {
     printf("Adicionando chamada de funcao\n");
     
     if(simbolo->tipoValor == T_INTEIRO) {
-        fprintf(file, "call i32 @%s()\n", simbolo->nome);
+        fprintf(file, "call i32 @%s(", simbolo->nome);
     } else {
-        fprintf(file, "call double @%s()\n", simbolo->nome);
+        fprintf(file, "call double @%s(", simbolo->nome);
     }
 }
 
@@ -475,6 +475,17 @@ void addBranchIfElse(FILE *file, termo_t *termo, int b_counter) {
 
 void addBranchWhile(FILE *file, termo_t *termo, int b_counter) {
     fprintf(file, "br i1 %%tmp%d, label %%w_corpo%d, label %%end%d\n", termo->tmp, b_counter, b_counter);
+}
+
+void addArgumentoFuncao(FILE *file, termo_t *termo) {
+    if(termo->tipoValor == T_INTEIRO) {
+        if(termo->string != NULL)
+            fprintf(file, "i32 %s", termo->string);
+        else
+            fprintf(file, "i32 %%tmp%d", termo->tmp);
+    } else if(termo->tipoValor == T_REAL) {
+        fprintf(file, "double %%tmp%d", termo->tmp);
+    }
 }
 
 // ----------- AUXILIARES -----------

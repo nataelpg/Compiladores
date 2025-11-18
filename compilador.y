@@ -62,6 +62,7 @@ int b_counter = 0;
 %type <simbolo> VARIAVEL
 %type <simbolo> CABECALHO_DE_SUBPROGRAMA
 %type <str> SINAL
+%type <termo> LISTA_DE_EXPRESSOES
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
@@ -245,7 +246,12 @@ CHAMADA_DE_PROCEDIMENTO: ID
                     ;
 
 LISTA_DE_EXPRESSOES: EXPRESSAO 
-                   | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO // IMPRIME ARGUMENTOS FUNCAO
+                        { 
+                            if($1->simbolo != NULL)
+                                load_valor(output, $1, escopo_atual, &t_counter);
+                            $$ = $1; 
+                        }
+                   | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO {addArgumentoFuncao(output, $1); fprintf(output, ", ", NULL); addArgumentoFuncao(output, $3); $$ = $3;}
                    ;
 
 EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; }
@@ -316,10 +322,15 @@ FATOR: ID
             $$ = termo;
         }
     }
-     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES {
-        simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
-        addChamadaFuncao(output, tabela, simbolo);
-     }
+     | ID ABRE_PARENTESES 
+        {
+            simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
+            addChamadaFuncao(output, tabela, simbolo);
+        } 
+        LISTA_DE_EXPRESSOES FECHA_PARENTESES 
+        {
+            fprintf(output, ")\n");
+        }
      | NUM 
      {
         termo_t *termo = malloc(sizeof(termo_t));
