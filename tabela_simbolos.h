@@ -39,6 +39,7 @@ typedef struct lista_simbolos{
     struct lista_simbolos * proximo;
 } lista_simbolos_t;
 
+
 typedef struct termo {
     TipoValor tipoValor;
     simbolo_t *simbolo;
@@ -46,6 +47,11 @@ typedef struct termo {
     char *string;
     TipoExpressao tipoExpressao;
 } termo_t;
+
+typedef struct lista_termos{
+    termo_t * termo;
+    struct lista_termos * proximo;
+} lista_termos_t;
 
 typedef struct bloco {
     int tmp;
@@ -63,6 +69,7 @@ simbolo_t *novo_simbolo(char *nome, TipoSimbolo tipoSimbolo, int escopo);
 void atualiza_tipo_simbolos(lista_simbolos_t *lista, TipoValor tipoValor);
 void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista);
 void imprimir_lista_simbolo(lista_simbolos_t * lista);
+lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo);
 
 void imprime_lista_argumentos(lista_args_t *lista);
 lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoValor tipoValor);

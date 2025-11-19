@@ -47,13 +47,60 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
     }
 }
 
-void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo) {
+void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos) {
     printf("Adicionando chamada de funcao\n");
+
+    //imprime tmp e string da lista de termos
+    for (lista_termos_t* aux = lista_termos; aux != NULL; aux = aux->proximo) {
+        termo_t *termo = aux->termo;
+        printf("Termo na chamada de funcao - tmp: %d, string: %s\n", termo->tmp, termo->string);
+        printf("Tipo Valor: %d\n", termo->tipoValor);
+        printf("\n");
+    }
     
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "call i32 @%s(", simbolo->nome);
     } else {
         fprintf(file, "call double @%s(", simbolo->nome);
+    }
+
+    
+    if(lista_termos != NULL && lista_termos->termo != NULL) {
+        lista_termos_t *aux = lista_termos;
+        while(aux) {
+            printf("entrou no while da lista de termos\n");
+            termo_t *termo = aux->termo;
+            //imprime o termo
+            printf("\n");
+            if(termo->tipoValor == T_INTEIRO) {
+                //imprime informações do termo
+                if(termo->simbolo != NULL) {
+                    fprintf(file, "i32 %%%s", termo->simbolo->nome);
+                }
+                else if (termo->string == NULL) {
+                    fprintf(file, "i32 %%tmp%d", termo->tmp);
+                } else {
+                    fprintf(file, "i32 %s", termo->string);
+                }
+            } else if(termo->tipoValor == T_REAL) {
+                if(termo->simbolo != NULL) {
+                    fprintf(file, "double %%%s", termo->simbolo->nome);
+                }
+                else if (termo->string == NULL) {
+                    fprintf(file, "double %%tmp%d", termo->tmp);
+                } else {
+                    fprintf(file, "double %s", termo->string);
+                }
+            }
+
+            aux =  aux->proximo;
+            if(aux)
+                fprintf(file, ", ");
+            else
+                fprintf(file, ")\n");
+        }
+    } else {
+        fprintf(file, ")\n");
     }
 }
 

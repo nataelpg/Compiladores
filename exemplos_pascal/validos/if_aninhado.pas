@@ -7,11 +7,11 @@ begin
    read(c);
    if a > b
    then
-       if a > c
-	then
-		write(a)
-	else
-		write(c)
+      if a > c
+	      then
+		      write(a)
+	   else
+		   write(c)
    else
        write(b)
 end.

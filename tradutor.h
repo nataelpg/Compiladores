@@ -13,7 +13,7 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo);
 void addIf(FILE *file, simbolo_t **tabela);
 void addWhile(FILE *file, int escopo, simbolo_t **tabela);
 void addVarGlobal(FILE *file, lista_simbolos_t *lista);
-void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo);
+void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos);
 termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter);
 void espaco(FILE *file, int escopo);
 

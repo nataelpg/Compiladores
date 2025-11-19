@@ -8,6 +8,6 @@ begin
 
     read(x);
     read(y);
-    z := plus(x,y);
+    z := plus( 5 , 4);
     write(z)
 end.

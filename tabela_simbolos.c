@@ -49,6 +49,21 @@ void imprimir_tabela(simbolo_t **tabela) {
     printf("\n\n");
 }
 
+lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo){
+    lista_termos_t * aux, *novo = malloc(sizeof(lista_termos_t));
+    novo->termo = termo;
+    novo->proximo = NULL;
+    if(lista->termo == NULL){
+        lista->termo = termo;
+        printf("Criou nova lista de termos\n");
+        return lista;
+    }
+    aux = lista;
+    while(aux->proximo != NULL)
+        aux = aux->proximo;
+    aux->proximo = novo;
+    return lista;
+}
 
 // --------------------------------------------------
 

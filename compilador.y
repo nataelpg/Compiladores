@@ -30,6 +30,7 @@ int b_counter = 0;
     simbolo_t *simbolo;
     TipoOperacao tipo_operacao;
     bloco_t *bloco;
+    lista_termos_t *lista_termos;
 }
 
 // Lista de TOKENS da gramatica. No caso, apenas simbolos terminais
@@ -62,7 +63,7 @@ int b_counter = 0;
 %type <simbolo> VARIAVEL
 %type <simbolo> CABECALHO_DE_SUBPROGRAMA
 %type <str> SINAL
-%type <termo> LISTA_DE_EXPRESSOES
+%type <lista_termos> LISTA_DE_EXPRESSOES
 
 // Define a associatividade dessas operacoes. A precedencia ja esta incluida na gramatica
 %left MAIS MENOS OR
@@ -191,6 +192,10 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
                     store(output, $3, tabela, $1, escopo_atual);
             }
          | CHAMADA_DE_PROCEDIMENTO
+         {
+
+         }
+         | VARIAVEL OPERADOR_ATRIBUICAO 
          | ENUNCIADO_COMPOSTO
          | IF EXPRESSAO
                 {
@@ -230,6 +235,7 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
 VARIAVEL: ID 
         { 
             simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
+            //precisa desse bloco?
             if(!simbolo) {
                 simbolo = buscar_simbolo($1, tabela, 0);
                 if(simbolo->tipoSimbolo == T_FUNCAO)
@@ -242,16 +248,35 @@ VARIAVEL: ID
         ;
 
 CHAMADA_DE_PROCEDIMENTO: ID
-                    | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES
+                    | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
+                    {
+                        //imprimeExpressoes(output, $3);
+                        //fprintf(output, ")\n");
+                    }
                     ;
 
 LISTA_DE_EXPRESSOES: EXPRESSAO 
                         { 
                             if($1->simbolo != NULL)
                                 load_valor(output, $1, escopo_atual, &t_counter);
-                            $$ = $1; 
+                            if($$ == NULL) {
+                                $$ = malloc(sizeof(lista_termos_t));
+                                $$->termo = NULL;
+                                $$->proximo = NULL;
+                            }
+                            $$ = insere_lista_termos($$, $1);
                         }
-                   | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO {addArgumentoFuncao(output, $1); fprintf(output, ", ", NULL); addArgumentoFuncao(output, $3); $$ = $3;}
+
+                   | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO {
+                        //addArgumentoFuncao(output, $1); fprintf(output, ", ", NULL); 
+                        //addArgumentoFuncao(output, $3); $$ = $3;
+                        if($$ == NULL) {
+                            $$ = malloc(sizeof(lista_termos_t));
+                            $$->termo = NULL;
+                            $$->proximo = NULL;
+                        }
+                        $$ = insere_lista_termos($$, $3);
+                    }
                    ;
 
 EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; }
@@ -322,15 +347,13 @@ FATOR: ID
             $$ = termo;
         }
     }
-     | ID ABRE_PARENTESES 
+     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
         {
             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
-            addChamadaFuncao(output, tabela, simbolo);
+            lista_termos_t *lista_termos = $3;
+            addChamadaFuncao(output, tabela, simbolo, lista_termos);
+            printf("");
         } 
-        LISTA_DE_EXPRESSOES FECHA_PARENTESES 
-        {
-            fprintf(output, ")\n");
-        }
      | NUM 
      {
         termo_t *termo = malloc(sizeof(termo_t));
