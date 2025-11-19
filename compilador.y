@@ -259,23 +259,11 @@ LISTA_DE_EXPRESSOES: EXPRESSAO
                         { 
                             if($1->simbolo != NULL)
                                 load_valor(output, $1, escopo_atual, &t_counter);
-                            if($$ == NULL) {
-                                $$ = malloc(sizeof(lista_termos_t));
-                                $$->termo = NULL;
-                                $$->proximo = NULL;
-                            }
                             $$ = insere_lista_termos($$, $1);
                         }
 
                    | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO {
-                        //addArgumentoFuncao(output, $1); fprintf(output, ", ", NULL); 
-                        //addArgumentoFuncao(output, $3); $$ = $3;
-                        if($$ == NULL) {
-                            $$ = malloc(sizeof(lista_termos_t));
-                            $$->termo = NULL;
-                            $$->proximo = NULL;
-                        }
-                        $$ = insere_lista_termos($$, $3);
+                        $$ = insere_lista_termos($1, $3);
                     }
                    ;
 
@@ -350,9 +338,7 @@ FATOR: ID
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
         {
             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
-            lista_termos_t *lista_termos = $3;
-            addChamadaFuncao(output, tabela, simbolo, lista_termos);
-            printf("");
+            addChamadaFuncao(output, tabela, simbolo, $3);
         } 
      | NUM 
      {

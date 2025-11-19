@@ -49,14 +49,6 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
 
 void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos) {
     printf("Adicionando chamada de funcao\n");
-
-    //imprime tmp e string da lista de termos
-    for (lista_termos_t* aux = lista_termos; aux != NULL; aux = aux->proximo) {
-        termo_t *termo = aux->termo;
-        printf("Termo na chamada de funcao - tmp: %d, string: %s\n", termo->tmp, termo->string);
-        printf("Tipo Valor: %d\n", termo->tipoValor);
-        printf("\n");
-    }
     
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "call i32 @%s(", simbolo->nome);
@@ -70,10 +62,8 @@ void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_
         while(aux) {
             printf("entrou no while da lista de termos\n");
             termo_t *termo = aux->termo;
-            //imprime o termo
             printf("\n");
             if(termo->tipoValor == T_INTEIRO) {
-                //imprime informações do termo
                 if(termo->simbolo != NULL) {
                     fprintf(file, "i32 %%%s", termo->simbolo->nome);
                 }
