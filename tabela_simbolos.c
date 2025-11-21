@@ -157,14 +157,18 @@ lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoVa
     lista_args_t *aux_la = lista_argumentos;
     lista_simbolos_t *aux_ls = lista_simbolos;
     aux_ls = aux_ls->proximo;
+
+    int num_args = 1;
     while(aux_ls) {
         aux_la->proximo = malloc(sizeof(lista_args_t));
         aux_la->proximo->tipoValor = aux_ls->simbolo->tipoValor;
         aux_la->proximo->nome = strdup(aux_ls->simbolo->nome);
         aux_la = aux_la->proximo;
         aux_ls = aux_ls->proximo;
+        num_args++;
     }
-    
+
+    lista_argumentos->num_args = num_args;    
     return lista_argumentos;
 }
 
