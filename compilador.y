@@ -235,7 +235,6 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
 VARIAVEL: ID 
         { 
             simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
-            //precisa desse bloco?
             if(!simbolo) {
                 simbolo = buscar_simbolo($1, tabela, 0);
                 if(simbolo->tipoSimbolo == T_FUNCAO)

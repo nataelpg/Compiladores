@@ -1,4 +1,5 @@
 #include "tradutor.h"
+#include "semantica.h"
 
 void addVarGlobal(FILE *file, lista_simbolos_t *lista) {
     printf("Adicionando variáveis globais... \n");
@@ -50,42 +51,9 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
 void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos) {
     printf("Adicionando chamada de funcao\n");
 
-    //conta numero de argumentos na lista de termos
-    int num_args = 0;
-    lista_termos_t *aux_num = lista_termos;
-    while(aux_num) {
-        num_args++;
-        aux_num = aux_num->proximo;
-    }
+    // verifica_num_args(lista_termos, simbolo, file);
+    verifica_tipo_args(lista_termos, simbolo, file);
     
-    //verifica numero de argumentos(adicionar posteriormente em um .c de analise semantica)
-    if(simbolo->lista_argumentos->num_args < num_args || 
-       simbolo->lista_argumentos->num_args > num_args) {
-        fprintf(file, "Erro: número de argumentos incorreto na chamada da função %s. Esperado: %d, Recebido: %d\n", 
-                simbolo->nome, simbolo->lista_argumentos->num_args, num_args);
-        fprintf(stderr, "Erro: número de argumentos incorreto na chamada da função %s. Esperado: %d, Recebido: %d\n", 
-                simbolo->nome, simbolo->lista_argumentos->num_args, num_args);
-        exit(1);
-        return;
-    }
-
-    //verifica tipos dos argumentos
-    lista_args_t *verifica_la = simbolo->lista_argumentos;
-    lista_termos_t *verifica_lt = lista_termos;
-    while(verifica_la && verifica_lt) {
-        if(verifica_la->tipoValor != verifica_lt->termo->tipoValor) {
-            fprintf(file, "Erro: tipo de argumento incorreto na chamada da função %s. Esperado: %d, Recebido: %d\n", 
-                    simbolo->nome, verifica_la->tipoValor, verifica_lt->termo->tipoValor);
-            fprintf(stderr, "Erro: tipo de argumento incorreto na chamada da função %s. Esperado: %d, Recebido: %d\n", 
-                    simbolo->nome, verifica_la->tipoValor, verifica_lt->termo->tipoValor);
-            exit(1);
-            return;
-        }
-        verifica_la = verifica_la->proximo;
-        verifica_lt = verifica_lt->proximo;
-    }
-
-
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "call i32 @%s(", simbolo->nome);
     } else {
@@ -174,6 +142,9 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
         return;
     }
 
+    if (expressao->tipoValor == T_INTEIRO || expressao->tipoValor == T_REAL) 
+        verifica_tipo_atribuicao(file, expressao->tipoValor, variavel->tipoValor, variavel);
+
     if(variavel->escopo == 0)
         store_global(file, expressao, tabela, variavel, escopo);
     else
@@ -184,6 +155,7 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
     printf("Adicionando operação de soma\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
+
     // Se for variável global, precisa carregar o valor primeiro
     if(termo1->simbolo != NULL && termo1->simbolo->escopo == 0) {
         termo1 = load_valor(file, termo1, escopo, t_counter);
@@ -191,6 +163,8 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
     if(termo2->simbolo != NULL && termo2->simbolo->escopo == 0) {
         termo2 = load_valor(file, termo2, escopo, t_counter);
     }
+
+    verifica_tipo_op_num(file, termo1->tipoValor, termo2->tipoValor);
 
     if(tipoOperacao == OP_DIVISAO || tipoOperacao == OP_DIV) {
         // Converte para double se for divisão
@@ -320,6 +294,7 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
         termo2 = load_valor(file, termo2, escopo, t_counter);
     }
 
+    verifica_tipo_op_rel(file, termo1->tipoValor, termo2->tipoValor);
     if(operacaoReal) {
         // Converte para double
         if(termo1->tipoValor == T_INTEIRO)
