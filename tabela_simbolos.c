@@ -145,31 +145,48 @@ void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista) {
 
 
 // -------------------------------------------
-lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoValor tipoValor) {
-    if(!lista_simbolos) {
-        return NULL;
-    }
+lista_args_t* adiciona_lista_argumentos(lista_args_t *lista_argumentos_merge, lista_simbolos_t *lista_simbolos) 
+{
+    if (!lista_simbolos)
+        return lista_argumentos_merge;
 
-    lista_args_t *lista_argumentos = malloc(sizeof(lista_args_t));
-    lista_argumentos->tipoValor = lista_simbolos->simbolo->tipoValor;
-    lista_argumentos->nome = strdup(lista_simbolos->simbolo->nome);
+    // Criar a nova lista de argumentos correspondente aos símbolos recebidos
+    lista_args_t *novo_inicio = NULL;
+    lista_args_t *novo_fim = NULL;
 
-    lista_args_t *aux_la = lista_argumentos;
     lista_simbolos_t *aux_ls = lista_simbolos;
-    aux_ls = aux_ls->proximo;
+    int count = 0;
 
-    int num_args = 1;
-    while(aux_ls) {
-        aux_la->proximo = malloc(sizeof(lista_args_t));
-        aux_la->proximo->tipoValor = aux_ls->simbolo->tipoValor;
-        aux_la->proximo->nome = strdup(aux_ls->simbolo->nome);
-        aux_la = aux_la->proximo;
+    while (aux_ls) {
+        lista_args_t *novo = malloc(sizeof(lista_args_t));
+        novo->tipoValor = aux_ls->simbolo->tipoValor;
+        novo->nome = strdup(aux_ls->simbolo->nome);
+        novo->proximo = NULL;
+
+        if (!novo_inicio)
+            novo_inicio = novo;
+        else
+            novo_fim->proximo = novo;
+
+        novo_fim = novo;
         aux_ls = aux_ls->proximo;
-        num_args++;
+        count++;
     }
 
-    lista_argumentos->num_args = num_args;    
-    return lista_argumentos;
+    if (!lista_argumentos_merge) {
+        novo_inicio->num_args = count;
+        return novo_inicio;
+    }
+
+    lista_args_t *aux = lista_argumentos_merge;
+    while (aux->proximo)
+        aux = aux->proximo;
+
+    aux->proximo = novo_inicio;
+
+    lista_argumentos_merge->num_args += count;
+
+    return lista_argumentos_merge;
 }
 
 void imprime_lista_argumentos(lista_args_t *lista) {

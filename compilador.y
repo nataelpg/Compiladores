@@ -151,25 +151,25 @@ LISTA_DE_PARAMETROS:
         { 
             atualiza_tipo_simbolos($1, $3);
             insere_simbolos_ts(tabela, $1);
-            $$ = adiciona_lista_argumentos($1, $3);
+            $$ = adiciona_lista_argumentos(NULL, $1);
         }
     | VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
             atualiza_tipo_simbolos($2, $4);
             insere_simbolos_ts(tabela, $2);
-            $$ = adiciona_lista_argumentos($2, $4);
+            $$ = adiciona_lista_argumentos(NULL, $2);
         }
     | LISTA_DE_PARAMETROS PONTO_VIRGULA LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
             atualiza_tipo_simbolos($3, $5);
             insere_simbolos_ts(tabela, $3);
-            $$ = adiciona_lista_argumentos($3, $5);
+            $$ = adiciona_lista_argumentos($1, $3);
         }
     | LISTA_DE_PARAMETROS PONTO_VIRGULA VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
             atualiza_tipo_simbolos($4, $6);
             insere_simbolos_ts(tabela, $4);
-            $$ = adiciona_lista_argumentos($4, $6);
+            $$ = adiciona_lista_argumentos($1, $4);
         }
     ;
 

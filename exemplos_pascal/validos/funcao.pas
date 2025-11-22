@@ -1,7 +1,7 @@
 program funcao (input, output);
 var x,y,z: integer;
 var w: real;
-function plus (a,b: integer; z: real): integer;
+function plus (a,b: integer): integer;
 begin
     plus := a + b
 end;
@@ -9,6 +9,6 @@ end;
 begin
     read(x);
     read(y);
-    z := plus(x, y, w);
+    z := plus(1.4, y);
     write(z)
 end.

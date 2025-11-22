@@ -9,3 +9,6 @@ buscar_simbolo deve levar em consideração o escopo pra ver se existe uma varia
 alloca - quando usar?
 
 funcoes sempre no escopo 0?
+
+cuidar de caso z := plus(1.4, y);
+Erro: número de argumentos incorreto na chamada da função plus. Esperado: 2, Recebido: 3, por que?

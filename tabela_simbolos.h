@@ -73,7 +73,7 @@ void imprimir_lista_simbolo(lista_simbolos_t * lista);
 lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo);
 
 void imprime_lista_argumentos(lista_args_t *lista);
-lista_args_t *adiciona_lista_argumentos(lista_simbolos_t *lista_simbolos, TipoValor tipoValor);
+lista_args_t *adiciona_lista_argumentos(lista_args_t *lista_argumentos_merge, lista_simbolos_t *lista_simbolos);
 simbolo_t *adiciona_lista_argumentos_simbolo(simbolo_t **tabela, lista_args_t *lista, char *nome, int escopo);
 
 #endif

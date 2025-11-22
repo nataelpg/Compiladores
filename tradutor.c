@@ -51,7 +51,7 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
 void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos) {
     printf("Adicionando chamada de funcao\n");
 
-    // verifica_num_args(lista_termos, simbolo, file);
+    verifica_num_args(lista_termos, simbolo, file);
     verifica_tipo_args(lista_termos, simbolo, file);
     
     if(simbolo->tipoValor == T_INTEIRO) {
