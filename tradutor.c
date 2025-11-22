@@ -20,17 +20,15 @@ void addRead(FILE *file, lista_termos_t *lista_termos) {
     printf("Adicionando read, termo %d\n", termo->tmp);
 
     if(termo->simbolo->escopo == 0) {
-        if(termo->simbolo->tipoValor == T_INTEIRO) {
+        if(termo->simbolo->tipoValor == T_INTEIRO)
             fprintf(file, "call i32 (ptr, ...) @__isoc99_scanf(ptr @read_int, ptr @%s)\n", termo->simbolo->nome);
-        } else if(termo->simbolo->tipoValor == T_REAL) {
+        else if(termo->simbolo->tipoValor == T_REAL)
             fprintf(file, "call i32 (ptr, ...) @__isoc99_scanf(ptr @read_float, ptr @%s)\n", termo->simbolo->nome);
     } else {
-        if(termo->simbolo->tipoValor == T_INTEIRO) {
+        if(termo->simbolo->tipoValor == T_INTEIRO)
             fprintf(file, "call i32 (ptr, ...) @__isoc99_scanf(ptr @read_int, ptr %%tmp%d)\n", termo->tmp);
-        } else if(termo->simbolo->tipoValor == T_REAL) {
+        else if(termo->simbolo->tipoValor == T_REAL)
             fprintf(file, "call i32 (ptr, ...) @__isoc99_scanf(ptr @read_float, ptr %%tmp%d)\n", termo->tmp);
-        }
-        }
     }
 }
 
