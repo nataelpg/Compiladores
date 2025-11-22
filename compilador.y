@@ -85,7 +85,7 @@ DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIR
             {
                 atualiza_tipo_simbolos($3, $5);
                 insere_simbolos_ts(tabela, $3);
-                addVarGlobal(output, $3);
+                addVar(output, $3, escopo_atual);
                 free_lista_simbolo($3);
             }
     | /* empty */
@@ -136,6 +136,8 @@ CABECALHO_DE_SUBPROGRAMA:
     ARGUMENTOS PONTO_VIRGULA 
         {
             simbolo_t *simbolo = adiciona_lista_argumentos_simbolo(tabela, $4, $2, escopo_atual-1); // -1 pq é o escopo anterior
+            simbolo->tipoValor = T_VAZIO;
+            addFuncao(output, simbolo, tabela);
             $$ = simbolo;
             imprimir_tabela(tabela);
             printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
@@ -248,8 +250,11 @@ VARIAVEL: ID
 CHAMADA_DE_PROCEDIMENTO: ID
                     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
                     {
-                        //imprimeExpressoes(output, $3);
-                        //fprintf(output, ")\n");
+                        if(strcmp($1, "write") != 0 && strcmp($1, "read") != 0) {
+                            printf("Chamada de procedimento %s\n", $1);
+                            simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
+                            addChamadaFuncao(output, tabela, simbolo, $3, &t_counter);
+                        }
                     }
                     ;
 

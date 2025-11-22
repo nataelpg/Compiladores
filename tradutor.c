@@ -1,16 +1,27 @@
 #include "tradutor.h"
 #include "semantica.h"
 
-void addVarGlobal(FILE *file, lista_simbolos_t *lista) {
-    printf("Adicionando variáveis globais... \n");
+void addVar(FILE *file, lista_simbolos_t *lista, int escopo) {
+    printf("Adicionando variáveis... \n");
     lista_simbolos_t * aux = lista;
-    while(aux) {
-        if(aux->simbolo->tipoValor == T_INTEIRO) {
-            fprintf(file, "@%s = global i32 0\n", aux->simbolo->nome);
-        } else if(aux->simbolo->tipoValor == T_REAL) {
-            fprintf(file, "@%s = global double 0.0\n", aux->simbolo->nome);
+    if(escopo > 0) {
+        while(aux) {
+            if(aux->simbolo->tipoValor == T_INTEIRO) {
+                fprintf(file, "%%%s = alloca i32\n", aux->simbolo->nome);
+            } else if(aux->simbolo->tipoValor == T_REAL) {
+                fprintf(file, "%%%s = alloca double\n", aux->simbolo->nome);
+            }
+            aux = aux->proximo;
         }
-        aux = aux->proximo;
+    } else {
+        while(aux) {
+            if(aux->simbolo->tipoValor == T_INTEIRO) {
+                fprintf(file, "@%s = global i32 0\n", aux->simbolo->nome);
+            } else if(aux->simbolo->tipoValor == T_REAL) {
+                fprintf(file, "@%s = global double 0.0\n", aux->simbolo->nome);
+            }
+            aux = aux->proximo;
+        }
     }
 
     fprintf(file, "\n", NULL);
@@ -21,8 +32,10 @@ void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela){
     printf("Adicionando funcao... \n");
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "define i32 @%s (", simbolo->nome);
-    } else {
+    } else if (simbolo->tipoValor == T_REAL) {
         fprintf(file, "define double @%s (", simbolo->nome);
+    } else {
+        fprintf(file, "define void @%s (", simbolo->nome);
     }
 
     addFuncaoArgs(file, simbolo);
@@ -57,12 +70,15 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
     termo_t *expressao = malloc(sizeof(termo_t));
     expressao->tmp = (*t_counter)++;
     expressao->tipoValor = simbolo->tipoValor;
-    fprintf(file, "%%tmp%d = ", expressao->tmp);
+    if(simbolo->tipoSimbolo != T_PROCEDIMENTO)
+        fprintf(file, "%%tmp%d = ", expressao->tmp);
 
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "call i32 @%s(", simbolo->nome);
-    } else {
+    } else if(simbolo->tipoValor == T_REAL) {
         fprintf(file, "call double @%s(", simbolo->nome);
+    } else {
+        fprintf(file, "call void @%s(", simbolo->nome);
     }
 
     
@@ -380,6 +396,8 @@ void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
         fprintf(file, "ret i32 %s", simbolo->valor);
     } else if(simbolo->tipoValor == T_REAL) {
         fprintf(file, "ret double %s", simbolo->valor);
+    } else {
+        fprintf(file, "ret void");
     }
     fprintf(file, "\n}\n", NULL);
 }
@@ -398,10 +416,19 @@ termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
 
     espaco(file, escopo);
 
-    if (termo->tipoValor == T_INTEIRO) {
-        fprintf(file, "%%tmp%d = load i32, i32* @%s\n", novo_termo->tmp, termo->simbolo->nome);
-    } else if (termo->tipoValor == T_REAL) {
-        fprintf(file, "%%tmp%d = load double, double* @%s\n", novo_termo->tmp, termo->simbolo->nome);
+    if(termo->simbolo->escopo > 0) {
+        if (termo->tipoValor == T_INTEIRO) {
+            fprintf(file, "%%tmp%d = load i32, i32* %%%s\n", novo_termo->tmp, termo->simbolo->nome);
+        } else if (termo->tipoValor == T_REAL) {
+            fprintf(file, "%%tmp%d = load double, double* %%%s\n", novo_termo->tmp, termo->simbolo->nome);
+        }
+        return novo_termo;
+    } else {
+        if (termo->tipoValor == T_INTEIRO) {
+            fprintf(file, "%%tmp%d = load i32, i32* @%s\n", novo_termo->tmp, termo->simbolo->nome);
+        } else if (termo->tipoValor == T_REAL) {
+            fprintf(file, "%%tmp%d = load double, double* @%s\n", novo_termo->tmp, termo->simbolo->nome);
+        }
     }
 
     return novo_termo;
