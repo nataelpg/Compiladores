@@ -62,7 +62,6 @@ lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo){
         aux = aux->proximo;
     
     }
-    printf("Inserindo termo na lista de termos, %s\n");
     lista_termos_t * novo = malloc(sizeof(lista_termos_t));
     novo->termo = termo;
     novo->proximo = NULL;

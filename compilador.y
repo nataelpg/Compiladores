@@ -186,10 +186,12 @@ LISTA_DE_ENUNCIADOS: ENUNCIADO
                    ;
 
 ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO 
-            {
+            {   
                 atualiza_valor_tabela(tabela, $1, $3);
-                if($1->tipoSimbolo == T_VARIAVEL)
+                if($1->tipoSimbolo == T_VARIAVEL) {
                     store(output, $3, tabela, $1, escopo_atual);
+                    $1->termo_to_store = NULL;
+                }
             }
          | CHAMADA_DE_PROCEDIMENTO
          {
@@ -237,10 +239,7 @@ VARIAVEL: ID
             simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
             if(!simbolo) {
                 simbolo = buscar_simbolo($1, tabela, 0);
-                if(simbolo->tipoSimbolo == T_FUNCAO)
-                    $$ = simbolo;
-                else
-                    simbolo = NULL;
+                $$ = simbolo;
             }
             $$ = simbolo;
         }
@@ -337,7 +336,7 @@ FATOR: ID
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
         {
             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
-            addChamadaFuncao(output, tabela, simbolo, $3);
+            $$ = addChamadaFuncao(output, tabela, simbolo, $3, &t_counter);
         } 
      | NUM 
      {

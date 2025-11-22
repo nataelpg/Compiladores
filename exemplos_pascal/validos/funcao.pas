@@ -9,6 +9,6 @@ end;
 begin
     read(x);
     read(y);
-    z := plus(1.4, y);
+    z := plus(1 + x, y * 3) * 2;
     write(z)
 end.

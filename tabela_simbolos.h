@@ -26,6 +26,7 @@ typedef struct simbolo {
     char *valor;
     struct lista_args *lista_argumentos;
     struct termo *termo;
+    struct termo *termo_to_store;
 } simbolo_t;
 
 typedef struct lista_args {
@@ -47,6 +48,7 @@ typedef struct termo {
     int tmp;
     char *string;
     TipoExpressao tipoExpressao;
+    int stored;
 } termo_t;
 
 typedef struct lista_termos{

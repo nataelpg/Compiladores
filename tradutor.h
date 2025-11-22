@@ -13,7 +13,7 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo);
 void addIf(FILE *file, simbolo_t **tabela);
 void addWhile(FILE *file, int escopo, simbolo_t **tabela);
 void addVarGlobal(FILE *file, lista_simbolos_t *lista);
-void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos);
+termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos, int *t_counter);
 termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter);
 void espaco(FILE *file, int escopo);
 
@@ -32,4 +32,5 @@ void addBranchLabel(FILE *file, int b_counter, TipoBranch tipoBranch);
 void addBranchIfElse(FILE *file, termo_t *termo, int b_counter);
 void addBranchWhile(FILE *file, termo_t *termo, int b_counter);
 void addArgumentoFuncao(FILE *file, termo_t *termo);
+termo_t *addAtribuicaoFuncao(FILE *file, simbolo_t *simbolo, int *t_counter);
 #endif

@@ -48,12 +48,17 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
     }
 }
 
-void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos) {
+termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos, int *t_counter) {
     printf("Adicionando chamada de funcao\n");
 
     verifica_num_args(lista_termos, simbolo, file);
     verifica_tipo_args(lista_termos, simbolo, file);
-    
+
+    termo_t *expressao = malloc(sizeof(termo_t));
+    expressao->tmp = (*t_counter)++;
+    expressao->tipoValor = simbolo->tipoValor;
+    fprintf(file, "%%tmp%d = ", expressao->tmp);
+
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "call i32 @%s(", simbolo->nome);
     } else {
@@ -96,6 +101,7 @@ void addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_
     } else {
         fprintf(file, ")\n");
     }
+    return expressao;
 }
 
 void store_local(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
@@ -276,6 +282,7 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
     }
     fprintf(file, "\n\n", NULL);
     printf("Resultado da soma está em %%tmp%d\n", resultado->tmp);
+    resultado->stored = 1;
     return resultado;
 }
 
@@ -363,6 +370,7 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
 
     fprintf(file, "\n\n", NULL);
     printf("Resultado da operação booleana está em %%tmp%d\n", resultado->tmp);
+    resultado->stored = 1;
     return resultado;
 }
 
@@ -534,6 +542,16 @@ void addArgumentoFuncao(FILE *file, termo_t *termo) {
     } else if(termo->tipoValor == T_REAL) {
         fprintf(file, "double %%tmp%d", termo->tmp);
     }
+}
+
+termo_t *addAtribuicaoFuncao(FILE *file, simbolo_t *simbolo, int *t_counter) {
+    printf("Adicionando atribuicao de funcao\n");
+    espaco(file, simbolo->escopo);
+    termo_t *expressao = malloc(sizeof(termo_t));
+    expressao->tmp = (*t_counter)++;
+    expressao->tipoValor = simbolo->tipoValor;
+    fprintf(file, "%%tmp%d = ", expressao->tmp);
+    return expressao;
 }
 
 // ----------- AUXILIARES -----------
