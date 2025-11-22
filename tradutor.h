@@ -36,7 +36,7 @@ void addArgumentoFuncao(FILE *file, termo_t *termo);
 termo_t *addAtribuicaoFuncao(FILE *file, simbolo_t *simbolo, int *t_counter);
 
 void addRead(FILE *file, lista_termos_t *lista_termos);
-void addWrite(FILE *file, lista_termos_t *lista_termos);
+void addWrite(FILE *file, lista_termos_t *lista_termos, int *t_counter);
 void imprimeTermoOperacao(FILE *file, termo_t *termo, int pos);
 
 #endif

@@ -32,8 +32,35 @@ void addRead(FILE *file, lista_termos_t *lista_termos) {
     }
 }
 
-void addWrite(FILE *file, lista_termos_t *lista_termos) {
+void addWrite(FILE *file, lista_termos_t *lista_termos, int *t_counter) {
+    if(lista_termos == NULL)
+        return;
+    
+    termo_t * termo = lista_termos->termo;
 
+    printf("Adicionando write, termo %d\n", termo->tmp);
+    if(termo->simbolo && termo->simbolo->escopo == 0) {
+        if(termo->simbolo->tipoValor == T_INTEIRO)
+            fprintf(file, "call i32 (ptr, ...) @printf(ptr @write_int, i32 %%tmp%d)\n", termo->tmp);
+        else if(termo->simbolo->tipoValor == T_REAL)
+            fprintf(file, "call i32 (ptr, ...) @printf(ptr  @write_float, double @%s)\n", termo->simbolo->nome);
+    } else {
+        if(termo->tipoValor == T_INTEIRO) {
+            fprintf(file, "call i32 (ptr, ...) @printf(ptr @write_int, i32 ");
+            if(termo->string == NULL) {
+                fprintf(file, "%%tmp%d)\n", termo->tmp);
+            } else {
+                fprintf(file, "%s)\n", termo->string);
+            }
+        } else if(termo->tipoValor == T_REAL) {
+            fprintf(file, "call i32 (ptr, ...) @printf(ptr  @write_float, double ");
+            if(termo->string == NULL) {
+                fprintf(file, "%%tmp%d)\n", termo->tmp);
+            } else {
+                fprintf(file, "%s)\n", termo->string);
+            }
+        }
+    }
 }
 
 void addVar(FILE *file, lista_simbolos_t *lista, int escopo) {

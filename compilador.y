@@ -257,6 +257,8 @@ CHAMADA_DE_PROCEDIMENTO: ID
                         } else {
                             if(strcmp($1, "read") == 0) {
                                 addRead(output, $3);
+                            } else if(strcmp($1, "write") == 0) {
+                                addWrite(output, $3, &t_counter);
                             }
                         }
                     }

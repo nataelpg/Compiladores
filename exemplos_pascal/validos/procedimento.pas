@@ -5,7 +5,7 @@ var c: integer;
 begin
     a := a + a + b + 5;
     c := a + b;
-    write(c)
+    write(c * 2.5)
 end;
 begin
     read(x);

@@ -11,5 +11,5 @@ begin
     read(x);
     read(y);
     z := plus(1 + x, y * 3) * 2;
-    write(z)
+    write(z * 1.4)
 end.
