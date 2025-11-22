@@ -70,7 +70,7 @@ int b_counter = 0;
 
 %%
 
-PROGRAMA: PROGRAM ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES PONTO_VIRGULA { imprimir_tabela(tabela); }
+PROGRAMA: PROGRAM {addCabecalho(output);} ID ABRE_PARENTESES LISTA_DE_IDENTIFICADORES FECHA_PARENTESES PONTO_VIRGULA { imprimir_tabela(tabela); }
         DECLARACOES
         DECLARACOES_DE_SUBPROGRAMAS { addMain(output); }
         ENUNCIADO_COMPOSTO 
@@ -83,7 +83,7 @@ LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo($1,
 
 DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA 
             {
-                atualiza_tipo_simbolos($3, $5);
+                atualiza_tipo_simbolos($3, $5, V_GLOBAL);
                 insere_simbolos_ts(tabela, $3);
                 addVar(output, $3, escopo_atual);
                 free_lista_simbolo($3);
@@ -151,25 +151,25 @@ ARGUMENTOS: ABRE_PARENTESES LISTA_DE_PARAMETROS FECHA_PARENTESES { $$ = $2; }
 LISTA_DE_PARAMETROS:
     LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         { 
-            atualiza_tipo_simbolos($1, $3);
+            atualiza_tipo_simbolos($1, $3, V_PARAMETRO);
             insere_simbolos_ts(tabela, $1);
             $$ = adiciona_lista_argumentos(NULL, $1);
         }
     | VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
-            atualiza_tipo_simbolos($2, $4);
+            atualiza_tipo_simbolos($2, $4, V_VAR);
             insere_simbolos_ts(tabela, $2);
             $$ = adiciona_lista_argumentos(NULL, $2);
         }
     | LISTA_DE_PARAMETROS PONTO_VIRGULA LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
-            atualiza_tipo_simbolos($3, $5);
+            atualiza_tipo_simbolos($3, $5, V_PARAMETRO);
             insere_simbolos_ts(tabela, $3);
             $$ = adiciona_lista_argumentos($1, $3);
         }
     | LISTA_DE_PARAMETROS PONTO_VIRGULA VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO
         {
-            atualiza_tipo_simbolos($4, $6);
+            atualiza_tipo_simbolos($4, $6, V_VAR);
             insere_simbolos_ts(tabela, $4);
             $$ = adiciona_lista_argumentos($1, $4);
         }
@@ -190,10 +190,10 @@ LISTA_DE_ENUNCIADOS: ENUNCIADO
 ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO 
             {   
                 atualiza_valor_tabela(tabela, $1, $3);
-                if($1->tipoSimbolo == T_VARIAVEL) {
+                if($1->tipoSimbolo == T_VARIAVEL && $1->tipoVariavel != V_PARAMETRO) {
                     store(output, $3, tabela, $1, escopo_atual);
-                    $1->termo_to_store = NULL;
                 }
+                $1->alterado = 1;
             }
          | CHAMADA_DE_PROCEDIMENTO
          {
@@ -250,19 +250,24 @@ VARIAVEL: ID
 CHAMADA_DE_PROCEDIMENTO: ID
                     | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
                     {
+                        
                         if(strcmp($1, "write") != 0 && strcmp($1, "read") != 0) {
-                            printf("Chamada de procedimento %s\n", $1);
                             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
                             addChamadaFuncao(output, tabela, simbolo, $3, &t_counter);
+                        } else {
+                            if(strcmp($1, "read") == 0) {
+                                addRead(output, $3);
+                            }
                         }
                     }
                     ;
 
 LISTA_DE_EXPRESSOES: EXPRESSAO 
                         { 
+                            termo_t *novo_termo = $1;
                             if($1->simbolo != NULL)
-                                load_valor(output, $1, escopo_atual, &t_counter);
-                            $$ = insere_lista_termos($$, $1);
+                                novo_termo = load_valor(output, $1, escopo_atual, &t_counter);
+                            $$ = insere_lista_termos(NULL, novo_termo);
                         }
 
                    | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO {

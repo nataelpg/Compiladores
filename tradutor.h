@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+void addCabecalho(FILE *file);
 void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo);
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao);
 void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela);
@@ -33,4 +34,9 @@ void addBranchIfElse(FILE *file, termo_t *termo, int b_counter);
 void addBranchWhile(FILE *file, termo_t *termo, int b_counter);
 void addArgumentoFuncao(FILE *file, termo_t *termo);
 termo_t *addAtribuicaoFuncao(FILE *file, simbolo_t *simbolo, int *t_counter);
+
+void addRead(FILE *file, lista_termos_t *lista_termos);
+void addWrite(FILE *file, lista_termos_t *lista_termos);
+void imprimeTermoOperacao(FILE *file, termo_t *termo, int pos);
+
 #endif

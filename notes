@@ -9,8 +9,10 @@ Erro: número de argumentos incorreto na chamada da função plus. Esperado: 2, 
 
 
 TODO:
-PROCEDURE
-read/write
+write
+
+remover loads apos read()
+
 corrigir tipo retorno atribuição função
 
 

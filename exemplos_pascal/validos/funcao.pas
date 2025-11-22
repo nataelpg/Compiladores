@@ -3,6 +3,7 @@ var x,y,z: integer;
 var w: real;
 function plus (a,b: integer): integer;
 begin
+    a := a + 2;
     plus := a + b
 end;
 

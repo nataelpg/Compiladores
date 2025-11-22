@@ -50,6 +50,8 @@ void imprimir_tabela(simbolo_t **tabela) {
 }
 
 lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo){
+    printf("Inserindo termo na lista de termos\n");
+
     if(lista == NULL || lista->termo == NULL){
         printf("Criando nova lista de termos na insercao\n");
         lista_termos_t * novo = malloc(sizeof(lista_termos_t));
@@ -60,7 +62,6 @@ lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo){
     lista_termos_t * aux = lista;
     while(aux->proximo != NULL) {
         aux = aux->proximo;
-    
     }
     lista_termos_t * novo = malloc(sizeof(lista_termos_t));
     novo->termo = termo;
@@ -117,9 +118,10 @@ simbolo_t *novo_simbolo(char *nome, TipoSimbolo tipoSimbolo, int escopo){
     return novo;
 }
 
-void atualiza_tipo_simbolos(lista_simbolos_t * lista, TipoValor tipoValor){
+void atualiza_tipo_simbolos(lista_simbolos_t * lista, TipoValor tipoValor, TipoVariavel tipoVariavel){
     while(lista != NULL){
         lista->simbolo->tipoValor = tipoValor;
+        lista->simbolo->tipoVariavel = tipoVariavel;
         lista = lista->proximo;
     }
 }

@@ -8,6 +8,7 @@
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
 typedef enum TipoExpressao_e {E_NUMERICA, E_RELACIONAL} TipoExpressao;
+typedef enum TipoVariavel_e {V_VAR, V_GLOBAL, V_PARAMETRO} TipoVariavel;
 typedef enum TipoOperacao_e {OP_SOMA, OP_SUBTRACAO, OP_OR, 
     OP_MULTIPLICACAO, OP_DIV, OP_MOD, OP_AND, OP_DIVISAO, 
     OP_IGUAL, OP_DIFERENTE, OP_MENOR, OP_MENOR_IGUAL, OP_MAIOR, OP_MAIOR_IGUAL} TipoOperacao;
@@ -21,12 +22,13 @@ typedef struct simbolo {
     char *nome;
     TipoValor tipoValor;
     TipoSimbolo tipoSimbolo;
+    TipoVariavel tipoVariavel;
     struct simbolo *proximo;
     int escopo;
     char *valor;
     struct lista_args *lista_argumentos;
     struct termo *termo;
-    struct termo *termo_to_store;
+    int alterado;
 } simbolo_t;
 
 typedef struct lista_args {
@@ -69,7 +71,7 @@ void free_lista_simbolo(lista_simbolos_t * lista);
 lista_simbolos_t *insere_lista_simbolos(lista_simbolos_t * lista, simbolo_t *simbolo);
 void remove_simbolos_escopo(simbolo_t **tabela, int escopo);
 simbolo_t *novo_simbolo(char *nome, TipoSimbolo tipoSimbolo, int escopo);
-void atualiza_tipo_simbolos(lista_simbolos_t *lista, TipoValor tipoValor);
+void atualiza_tipo_simbolos(lista_simbolos_t *lista, TipoValor tipoValor, TipoVariavel tipoVariavel);
 void insere_simbolos_ts(simbolo_t **ts, lista_simbolos_t * lista);
 void imprimir_lista_simbolo(lista_simbolos_t * lista);
 lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo);
