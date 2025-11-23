@@ -3,9 +3,9 @@ var x,y,a,b,z,w: integer;
 function maior (a,b: integer): integer;
 begin
     if a >b then
-        maior := a
+        maior := a + 2
     else
-        maior := b
+        maior := b * 4
 end;
 function menor (a,b: integer): integer;
 begin

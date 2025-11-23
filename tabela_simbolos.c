@@ -86,7 +86,6 @@ lista_simbolos_t * insere_lista_simbolos(lista_simbolos_t * lista, simbolo_t * s
     return lista;
 }
 
-// remove simbolos do mesmo escopo da tabela de simbolos
 void remove_simbolos_escopo(simbolo_t **tabela, int escopo) {
     for (int i = 0; i < TABLE_SIZE; i++) {
         simbolo_t *atual = tabela[i];

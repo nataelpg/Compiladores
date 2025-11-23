@@ -91,6 +91,15 @@ void addVar(FILE *file, lista_simbolos_t *lista, int escopo) {
 
 }
 
+void addAllocaRetornoFuncao(FILE *file, simbolo_t *simbolo) {
+    if(PRINT == 1) printf("Adicionando alloca para retorno de funcao... \n");
+    if(simbolo->tipoValor == T_INTEIRO) {
+        fprintf(file, "%%retvar = alloca i32\n");
+    } else if(simbolo->tipoValor == T_REAL) {
+        fprintf(file, "%%retvar = alloca double\n");
+    }
+}
+
 void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela){
     if(PRINT == 1) printf("Adicionando funcao... \n");
     if(simbolo->tipoValor == T_INTEIRO) {
@@ -105,6 +114,8 @@ void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela){
 
     fprintf(file, " {\n", NULL);
     fprintf(file, "entry:\n", NULL);
+    if(simbolo->tipoSimbolo != T_PROCEDIMENTO)
+        addAllocaRetornoFuncao(file, simbolo);
 }
 
 void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
@@ -238,6 +249,20 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
 
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno) {    
     if(PRINT == 1) printf("Adicionando operação de soma\n");
+
+    if(termo1 == NULL) {
+        termo1 = malloc(sizeof(termo_t));
+        termo1->tipoValor = T_INTEIRO;
+        termo1->string = strdup("0");
+        termo1->tipoExpressao = E_NUMERICA;
+    }
+    if(termo2 == NULL) {
+        termo2 = malloc(sizeof(termo_t));
+        termo2->tipoValor = T_INTEIRO;
+        termo2->string = strdup("0");
+        termo2->tipoExpressao = E_NUMERICA;
+    }
+
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
 
@@ -396,12 +421,13 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
 
 void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
     espaco(file, escopo);
-    if(simbolo->tipoValor == T_INTEIRO) {
-        fprintf(file, "ret i32 %s", simbolo->valor);
-    } else if(simbolo->tipoValor == T_REAL) {
-        fprintf(file, "ret double %s", simbolo->valor);
-    } else {
-        fprintf(file, "ret void");
+    if(simbolo->tipoSimbolo != T_PROCEDIMENTO) {
+        if(simbolo->tipoValor == T_INTEIRO)
+            fprintf(file, "%%result = load i32, ptr %%retvar\n");
+        else if(simbolo->tipoValor == T_REAL)
+            fprintf(file, "%%result = load double, ptr %%retvar\n");
+
+        fprintf(file, "ret i32 %%result\n");
     }
     fprintf(file, "\n}\n", NULL);
 }
@@ -409,7 +435,7 @@ void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
 termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
     if(PRINT == 1) printf("Adicionando load de valor\n");
         
-    if(termo->simbolo == NULL) {
+    if(termo->simbolo == NULL || termo->simbolo->tipoSimbolo == T_FUNCAO) {
         return termo;
     }
     
@@ -452,7 +478,6 @@ void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *exp
         if(PRINT == 1) printf("Atualizando valor de retorno da funcao %s\n", funcao->nome);
         funcao->valor = strdup(buffer);
         funcao->termo = expressao;
-        expressao->simbolo = funcao;
 
         variavel->termo = expressao;
         variavel->valor = strdup(buffer);
@@ -460,7 +485,6 @@ void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *exp
         if(PRINT == 1) printf("Atualizando valor da variavel %s  com o valor %s\n", variavel->nome, buffer);
         variavel->valor = strdup(buffer);
         variavel->termo = expressao;
-        expressao->simbolo = variavel;
     }
 }
 
@@ -584,6 +608,24 @@ termo_t *addAtribuicaoFuncao(FILE *file, simbolo_t *simbolo, int *t_counter) {
     expressao->tipoValor = simbolo->tipoValor;
     fprintf(file, "%%tmp%d = ", expressao->tmp);
     return expressao;
+}
+
+void addRetornoFuncao(FILE *file, termo_t *termo, simbolo_t *simbolo, int escopo, int *t_counter, int yylineno) {
+    if(PRINT == 1) printf("Adicionando retorno de funcao\n");
+    
+    if(termo == NULL) {
+        if(PRINT == 1) printf("-- Termo nulo no retorno da funcao\n");
+        return;
+    }
+
+    if(simbolo->tipoValor == T_INTEIRO)
+        fprintf(file, "store i32 ");
+    else if(simbolo->tipoValor == T_REAL)
+        fprintf(file, "store double ");
+    
+    imprimeTermoOperacao(file, termo, 1);
+    fprintf(file, " ptr %%retvar\n");
+
 }
 
 // ----------- AUXILIARES -----------

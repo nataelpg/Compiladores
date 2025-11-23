@@ -7,6 +7,6 @@ end;
 begin
     read(y);
     read(x);
-    z := plus(x > y, y);
+    z := plus(x, y);
     write(z)
 end.

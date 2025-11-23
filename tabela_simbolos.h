@@ -5,7 +5,7 @@
 #include <string.h>
 #include <stdio.h>
 
-#define PRINT 1
+#define PRINT 0
 
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
@@ -32,6 +32,7 @@ typedef struct simbolo {
     struct termo *termo;
     int alterado;
     int stored;
+    struct termo *termoRetornoFuncao;
 } simbolo_t;
 
 typedef struct lista_args {

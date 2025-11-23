@@ -203,13 +203,12 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
                 atualiza_valor_tabela(tabela, $1, $3);
                 if($1->tipoSimbolo == T_VARIAVEL && $1->tipoVariavel != V_PARAMETRO) {
                     store(output, $3, tabela, $1, escopo_atual, yylineno);
+                } else if($1->tipoSimbolo == T_FUNCAO) {
+                    addRetornoFuncao(output, $3, $1, escopo_atual, &t_counter, yylineno);
                 }
                 $1->alterado = 1;
             }
          | CHAMADA_DE_PROCEDIMENTO
-         {
-
-         }
          | VARIAVEL OPERADOR_ATRIBUICAO 
          | ENUNCIADO_COMPOSTO
          | IF EXPRESSAO
