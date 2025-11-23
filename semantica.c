@@ -102,3 +102,15 @@ void verifica_divisao_real(FILE *file, int tipo1, int tipo2, int yylineno) {
         return;
     }
 }
+
+void erro_declaracao(char *nome, int yylineno) {
+    fprintf(stderr, "\033[1;31mErro:\033[0m %s nao declarado (linha %d)\n", nome, yylineno);
+    exit(1);
+    return;
+}
+
+void variavel_duplicada(char *nome, int yylineno) {
+    fprintf(stderr, "\033[1;31mErro:\033[0m Variavel %s duplicada (linha %d)\n", nome, yylineno);
+    exit(1);
+    return;
+}

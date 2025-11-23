@@ -14,4 +14,6 @@ void verifica_tipo_op_num(FILE *file, int tipo1, int tipo2, int yylineno);
 void verifica_tipo_op_rel(FILE *file, int tipo1, int tipo2, int yylineno);
 void verifica_mod_div(FILE *file, int tipo1, int tipo2, int yylineno);
 void verifica_divisao_real(FILE *file, int tipo1, int tipo2, int yylineno);
+void erro_declaracao(char *nome, int yylineno);
+void variavel_duplicada(char *nome, int yylineno);
 #endif

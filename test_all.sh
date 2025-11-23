@@ -28,7 +28,7 @@ for arquivo in "$PASTA"/*; do
     log_file="$LOG_DIR/log_${i}_${base%.pas}.txt"
 
     echo "🔹 Executando $arquivo..."
-    ./compilador "$arquivo" ; opt -passes=verify -opaque-pointers output.ll -o /dev/null > "$log_file"
+    ./compilador "$arquivo" ; opt -passes=verify -opaque-pointers a.out -o /dev/null > "$log_file"
     echo "📝 Saída salva em $log_file"
     echo "--------------------------------------"
 

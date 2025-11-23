@@ -631,16 +631,15 @@ termo_t *addAtribuicaoFuncao(FILE *file, simbolo_t *simbolo, int *t_counter) {
 
 void addRetornoFuncao(FILE *file, termo_t *termo, simbolo_t *simbolo, int escopo, int *t_counter, int yylineno) {
     if(PRINT == 1) printf("Adicionando retorno de funcao\n");
-    
     if(termo == NULL) {
         if(PRINT == 1) printf("-- Termo nulo no retorno da funcao\n");
         return;
     }
-
     if(termo->simbolo != NULL && termo->simbolo->tipoVariavel != V_PARAMETRO) {
         termo = load_valor(file, termo, termo->simbolo->escopo, t_counter);
     }
-
+    
+    verifica_tipo_atribuicao(file, termo->tipoValor, simbolo->tipoValor, simbolo, yylineno);
     if(simbolo->tipoValor == T_INTEIRO)
         fprintf(file, "store i32 ");
     else if(simbolo->tipoValor == T_REAL)

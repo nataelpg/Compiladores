@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "tabela_simbolos.h"
 #include "tradutor.h"
+#include "semantica.h"
 
 int yylex();
 extern FILE *yyin;
@@ -81,7 +82,8 @@ LISTA_DE_IDENTIFICADORES: ID
                             { 
                                 simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
                                 if(simbolo) {
-                                    fprintf(stderr, "\033[1;35mWarning:\033[0m Váriavel %s ja declarada (linha %d)\n", $1, yylineno);
+                                    // fprintf(stderr, "\033[1;35mWarning:\033[0m Váriavel %s ja declarada (linha %d)\n", $1, yylineno);
+                                    variavel_duplicada($1, yylineno);
                                 }
                                 $$ = insere_lista_simbolos(NULL, novo_simbolo($1, T_VARIAVEL, escopo_atual)); 
                             }
@@ -252,8 +254,7 @@ VARIAVEL: ID
             if(!simbolo) {
                 simbolo = buscar_simbolo($1, tabela, 0);
                 if (!simbolo) {
-                    fprintf(stderr, "\033[1;31mErro:\033[0m Variavel %s nao declarada (linha %d)\n", $1, yylineno);
-                    exit(1);
+                    erro_declaracao($1, yylineno);
                 }
                 $$ = simbolo;
             }
@@ -352,8 +353,7 @@ FATOR: ID
             simbolo = buscar_simbolo($1, tabela, 0);
         
         if (!simbolo) {
-            fprintf(stderr, "\033[1;31mErro:\033[0m Variavel %s nao declarada (linha %d)\n", $1, yylineno);
-            exit(1);
+            erro_declaracao($1, yylineno);
         }
 
         if (simbolo != NULL && simbolo->termo != NULL) {
@@ -372,8 +372,7 @@ FATOR: ID
             // criar função erro_declaracao
             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
             if (!simbolo) {
-                fprintf(stderr, "\033[1;31mErro:\033[0m Funcao %s nao declarada (linha %d)\n", $1, yylineno);
-                exit(1);
+                erro_declaracao($1, yylineno);
             }
             $$ = addChamadaFuncao(output, tabela, simbolo, $3, &t_counter, yylineno);
         } 
@@ -399,7 +398,7 @@ SINAL: MAIS {$$ = $1; }
 %%
 
 int main(int argc, char ** argv) {
-    output = fopen("output.ll", "w");
+    output = fopen("a.out", "w");
 
     for (int i = 0; i < TABLE_SIZE; i++)
         tabela[i] = NULL;
