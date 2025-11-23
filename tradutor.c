@@ -412,11 +412,6 @@ termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
     if(termo->simbolo == NULL) {
         return termo;
     }
-
-    if(termo->simbolo->stored) {
-        termo->simbolo->stored = 0;
-        return termo;
-    }
     
     termo_t *novo_termo = malloc(sizeof(termo_t));
     novo_termo->tipoValor = termo->tipoValor;

@@ -59,6 +59,7 @@ void verifica_tipo_atribuicao(FILE *file, int tipo_expressao, int tipo_variavel,
 }
 
 void verifica_tipo_op_num(FILE *file, int tipo1, int tipo2, int yylineno) {
+    return;
     if(tipo1 != tipo2) {
         fprintf(stderr,
             "\033[1;35mWarning:\033[0m tipos diferentes na operação numérica. "
