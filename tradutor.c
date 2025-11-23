@@ -276,50 +276,32 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
 
     verifica_tipo_op_num(file, termo1->tipoValor, termo2->tipoValor, yylineno);
 
-    if(tipoOperacao == OP_MOD || tipoOperacao == OP_DIV) {
-        // Mod e Div sempre operam com inteiros
-        verifica_mod_div(file, termo1->tipoValor, termo2->tipoValor, yylineno);
-        operacaoReal = 0;
+    if(tipoOperacao == OP_DIVISAO || tipoOperacao == OP_DIV || tipoOperacao == OP_MOD) {
+        if(tipoOperacao == OP_MOD || tipoOperacao == OP_DIV) {
+            // Mod e Div sempre operam com inteiros
+            verifica_mod_div(file, termo1->tipoValor, termo2->tipoValor, yylineno);
+            operacaoReal = 0;
+        }
+        if(tipoOperacao == OP_DIVISAO) {
+            // Divisão sempre opera com reais
+            if(termo1->tipoValor == T_INTEIRO)
+                termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
+            if(termo2->tipoValor == T_INTEIRO)
+                termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
+            verifica_divisao_real(file, termo1->tipoValor, termo2->tipoValor, yylineno);
+            operacaoReal = 1;
+        }
     }
-    if(tipoOperacao == OP_DIVISAO) {
-        // Divisão sempre opera com reais
-        if(termo1->tipoValor == T_INTEIRO)
+    else {
+        // Converte inteiros para reais se necessário
+        if(termo1->tipoValor == T_INTEIRO && operacaoReal) {
             termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
-        if(termo2->tipoValor == T_INTEIRO)
+        }
+        if(termo2->tipoValor == T_INTEIRO && operacaoReal) {
             termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
-        verifica_divisao_real(file, termo1->tipoValor, termo2->tipoValor, yylineno);
-        operacaoReal = 1;
+        }
     }
 
-    // if(tipoOperacao == OP_DIVISAO || tipoOperacao == OP_DIV) {
-    //     // Converte para double se for divisão
-    //     if(tipoOperacao == OP_DIVISAO) {
-    //         verifica_tipo_op_num(file, termo1->tipoValor, termo2->tipoValor, yylineno);
-    //         // if(termo1->tipoValor == T_INTEIRO)
-    //         //     termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
-    //         // if(termo2->tipoValor == T_INTEIRO)
-    //         //     termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
-    //         // operacaoReal = 1;
-    //     }
-
-    //     // Converte para inteiro se for divisão inteira
-    //     if(tipoOperacao == OP_DIV) {
-    //         if(termo1->tipoValor == T_REAL)
-    //             termo1 = convert_real_to_int(file, termo1, escopo, t_counter);
-    //         if(termo2->tipoValor == T_REAL)
-    //             termo2 = convert_real_to_int(file, termo2, escopo, t_counter);
-    //         operacaoReal = 0;
-    //     }
-    // } else {
-    //     // Converte inteiros para reais se necessário
-    //     if(termo1->tipoValor == T_INTEIRO && operacaoReal) {
-    //         termo1 = convert_int_to_real(file, termo1, escopo, t_counter);
-    //     }
-    //     if(termo2->tipoValor == T_INTEIRO && operacaoReal) {
-    //         termo2 = convert_int_to_real(file, termo2, escopo, t_counter);
-    //     }
-    // }
-    
     // Cria o termo resultado
     termo_t *resultado = malloc(sizeof(termo_t));
     resultado->tmp = (*t_counter)++;
