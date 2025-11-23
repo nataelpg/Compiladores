@@ -77,8 +77,19 @@ PROGRAMA: PROGRAM {addCabecalho(output);} ID ABRE_PARENTESES LISTA_DE_IDENTIFICA
         PONTO_FINAL { addEnd(output); }
         ;
 
-LISTA_DE_IDENTIFICADORES: ID { $$ = insere_lista_simbolos(NULL, novo_simbolo($1, T_VARIAVEL, escopo_atual)); }
-                        | LISTA_DE_IDENTIFICADORES VIRGULA ID { $$ = insere_lista_simbolos($1, novo_simbolo($3, T_VARIAVEL, escopo_atual));}
+LISTA_DE_IDENTIFICADORES: ID 
+                            { 
+                                simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
+                                if(simbolo) {
+                                    fprintf(stderr, "\033[1;35mWarning:\033[0m Identificador %s ja declarado no escopo %d (linha %d)\n", $1, escopo_atual, yylineno);
+                                }
+                                $$ = insere_lista_simbolos(NULL, novo_simbolo($1, T_VARIAVEL, escopo_atual)); 
+                            }
+                        | LISTA_DE_IDENTIFICADORES VIRGULA ID 
+                        {
+                            
+                            $$ = insere_lista_simbolos($1, novo_simbolo($3, T_VARIAVEL, escopo_atual));
+                        }
                         ;
 
 DECLARACOES: DECLARACOES VAR LISTA_DE_IDENTIFICADORES DOIS_PONTOS TIPO PONTO_VIRGULA 
