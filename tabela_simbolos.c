@@ -160,6 +160,7 @@ lista_args_t* adiciona_lista_argumentos(lista_args_t *lista_argumentos_merge, li
     while (aux_ls) {
         lista_args_t *novo = malloc(sizeof(lista_args_t));
         novo->tipoValor = aux_ls->simbolo->tipoValor;
+        novo->tipoVariavel = aux_ls->simbolo->tipoVariavel;
         novo->nome = strdup(aux_ls->simbolo->nome);
         novo->proximo = NULL;
 

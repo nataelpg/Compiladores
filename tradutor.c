@@ -127,7 +127,9 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
     if(PRINT == 1) printf("Adicionando funcao... \n");
     lista_args_t* aux = simbolo->lista_argumentos;
     while(aux) {
-        if(aux->tipoValor == T_INTEIRO) {
+        if(aux->tipoVariavel == V_VAR) {
+            fprintf(file, "ptr %%%s", aux->nome);
+        } else if(aux->tipoValor == T_INTEIRO) {
             fprintf(file, "i32 %%%s", aux->nome);
         } else if(aux->tipoValor == T_REAL) {
             fprintf(file, "double %%%s", aux->nome);
@@ -163,11 +165,18 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
     
     if(lista_termos != NULL && lista_termos->termo != NULL) {
         lista_termos_t *aux = lista_termos;
+        lista_args_t *aux_args = simbolo->lista_argumentos;
         while(aux) {
             if(PRINT == 1) printf("entrou no while da lista de termos\n");
             termo_t *termo = aux->termo;
             if(PRINT == 1) printf("\n");
-            if(termo->tipoValor == T_INTEIRO) {
+            if(aux_args->tipoVariavel == V_VAR) {
+                if(termo->simbolo != NULL && termo->simbolo->escopo == 0) {
+                    fprintf(file, "ptr @%s", termo->simbolo->nome);
+                } else if(termo->simbolo != NULL) {
+                    fprintf(file, "ptr %%%s", termo->simbolo->nome);
+                }
+            } else if(termo->tipoValor == T_INTEIRO) {
                 if (termo->string == NULL) {
                     fprintf(file, "i32 %%tmp%d", termo->tmp);
                 }else if(termo->simbolo != NULL) {
@@ -186,6 +195,7 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
             }
 
             aux =  aux->proximo;
+            aux_args = aux_args->proximo;
             if(aux)
                 fprintf(file, ", ");
             else

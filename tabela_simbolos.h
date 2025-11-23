@@ -37,6 +37,7 @@ typedef struct simbolo {
 
 typedef struct lista_args {
     TipoValor tipoValor;
+    TipoVariavel tipoVariavel;
     char* nome;
     int num_args;
     struct lista_args * proximo;
