@@ -29,6 +29,7 @@ typedef struct simbolo {
     struct lista_args *lista_argumentos;
     struct termo *termo;
     int alterado;
+    int stored;
 } simbolo_t;
 
 typedef struct lista_args {

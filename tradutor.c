@@ -43,7 +43,7 @@ void addWrite(FILE *file, lista_termos_t *lista_termos, int *t_counter) {
         if(termo->simbolo->tipoValor == T_INTEIRO)
             fprintf(file, "call i32 (ptr, ...) @printf(ptr @write_int, i32 %%tmp%d)\n", termo->tmp);
         else if(termo->simbolo->tipoValor == T_REAL)
-            fprintf(file, "call i32 (ptr, ...) @printf(ptr  @write_float, double @%s)\n", termo->simbolo->nome);
+            fprintf(file, "call i32 (ptr, ...) @printf(ptr  @write_float, double %%tmp%d)\n", termo->tmp);
     } else {
         if(termo->tipoValor == T_INTEIRO) {
             fprintf(file, "call i32 (ptr, ...) @printf(ptr @write_int, i32 ");
@@ -231,6 +231,8 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
         store_global(file, expressao, tabela, variavel, escopo);
     else
         store_local(file, expressao, tabela, variavel, escopo);
+
+    variavel->stored = 1;
 }
 
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno) {    
@@ -409,6 +411,11 @@ termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
     if(termo->simbolo == NULL) {
         return termo;
     }
+
+    if(termo->simbolo->stored) {
+        termo->simbolo->stored = 0;
+        return termo;
+    }
     
     termo_t *novo_termo = malloc(sizeof(termo_t));
     novo_termo->tipoValor = termo->tipoValor;
@@ -476,7 +483,7 @@ termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_
     espaco(file, escopo);
     fprintf(file, "%%tmp%d = sitofp i32 ", termo_real->tmp);
 
-    if (termo_int->simbolo != NULL) {
+    if (termo_int->simbolo != NULL && termo_int->simbolo->tipoVariavel == V_PARAMETRO) {
         if(termo_int->simbolo->valor != NULL) {
             fprintf(file, "%s to double\n", termo_int->simbolo->valor);
         } else {
