@@ -13,11 +13,19 @@ void verifica_tipo_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *
     lista_termos_t *verifica_lt = lista_termos;
 
     while(verifica_la && verifica_lt) {
-        if(verifica_la->tipoValor != verifica_lt->termo->tipoValor) {
+        if((verifica_la->tipoValor != verifica_lt->termo->tipoValor)) {
             fprintf(stderr,
                 "\033[1;31mErro:\033[0m tipo de argumento incorreto na chamada da função %s (linha %d). "
                 "Esperado: %s, Recebido: %s\n",
                 simbolo->nome, yylineno, tipo_to_string(verifica_la->tipoValor), tipo_to_string(verifica_lt->termo->tipoValor));
+
+            exit(1);
+            return;
+        }
+        if (verifica_lt->termo->tipoExpressao == E_RELACIONAL) {
+            fprintf(stderr,
+                "\033[1;31mErro:\033[0m Chamada de função inválida, expressão relacional identificada (linha %d)\n",
+                yylineno);
 
             exit(1);
             return;

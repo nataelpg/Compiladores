@@ -373,15 +373,6 @@ FATOR: ID
                 fprintf(stderr, "\033[1;31mErro:\033[0m Funcao %s nao declarada (linha %d)\n", $1, yylineno);
                 exit(1);
             }
-            //imprime lista de expressoes 
-            for (lista_termos_t *lt = $3; lt != NULL; lt = lt->proximo) {
-                if(PRINT){
-                    if (lt->termo->tipoExpressao == E_RELACIONAL){
-                        fprintf(stderr, "\033[1;31mErro:\033[0m Chamada de função inválida, expressão relacional identificada (linha %d)\n", yylineno);
-                        exit(1);
-                    } 
-                }
-            }
             $$ = addChamadaFuncao(output, tabela, simbolo, $3, &t_counter, yylineno);
         } 
      | NUM 
