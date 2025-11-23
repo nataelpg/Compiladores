@@ -115,7 +115,7 @@ DECLARACAO_DE_SUBPROGRAMA: CABECALHO_DE_SUBPROGRAMA DECLARACOES ENUNCIADO_COMPOS
                             fimFuncao(output, $1, escopo_atual);
                             remove_simbolos_escopo(tabela, escopo_atual);
                             escopo_atual--; 
-                            printf("Retornando ao escopo %d\n", escopo_atual);
+                            if(PRINT) printf("Retornando ao escopo %d\n", escopo_atual);
                         }
                         ;
 
@@ -125,7 +125,7 @@ CABECALHO_DE_SUBPROGRAMA:
             simbolo_t *simbolo1 = novo_simbolo($2, T_FUNCAO, escopo_atual);
             inserir_simbolo(simbolo1, tabela);
             escopo_atual++;
-            printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
+            if(PRINT) printf("Novo escopo para função %s: %d\n", $2, escopo_atual);
             imprimir_tabela(tabela); 
         }
     ARGUMENTOS DOIS_PONTOS TIPO PONTO_VIRGULA 
@@ -135,7 +135,7 @@ CABECALHO_DE_SUBPROGRAMA:
             addFuncao(output, simbolo, tabela);
             $$ = simbolo;
             imprimir_tabela(tabela); 
-            printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
+            if(PRINT) printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
         }
     | PROCEDURE ID 
         {
@@ -151,7 +151,7 @@ CABECALHO_DE_SUBPROGRAMA:
             addFuncao(output, simbolo, tabela);
             $$ = simbolo;
             imprimir_tabela(tabela);
-            printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
+            if(PRINT) printf("Fim do cabeçalho de %s (escopo atual %d)\n", $2, escopo_atual);
         }
     ;
 
@@ -408,7 +408,7 @@ int main(int argc, char ** argv) {
     } else {
         fprintf(stderr, "Arquivo de entrada nao foi fornecido\n");
     }
-    printf("\n--------- Analise concluida com sucesso! ---------\n");
+    if(PRINT) printf("\n--------- Analise concluida com sucesso! ---------\n");
     fclose(output);
     return 0;
 }

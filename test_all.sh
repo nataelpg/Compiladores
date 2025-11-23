@@ -24,11 +24,11 @@ i=1
 # Executa o compilador para cada arquivo dentro da pasta
 for arquivo in "$PASTA"/*; do
   if [ -f "$arquivo" ]; then
-    base=$(basename "$arquivo")                       # pega só o nome do arquivo
-    log_file="$LOG_DIR/log_${i}_${base%.pas}.txt"     # ex: logs/log_1_funcao.txt
+    base=$(basename "$arquivo")                 
+    log_file="$LOG_DIR/log_${i}_${base%.pas}.txt"
 
     echo "🔹 Executando $arquivo..."
-    ./compilador "$arquivo" > "$log_file"
+    ./compilador "$arquivo" ; opt -passes=verify -opaque-pointers output.ll -o /dev/null > "$log_file"
     echo "📝 Saída salva em $log_file"
     echo "--------------------------------------"
 

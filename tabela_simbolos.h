@@ -5,6 +5,8 @@
 #include <string.h>
 #include <stdio.h>
 
+#define PRINT 0
+
 typedef enum Tipo_e {T_INTEIRO, T_REAL, T_VAZIO} TipoValor;
 typedef enum TipoSimbolo_e {T_VARIAVEL, T_FUNCAO, T_PROCEDIMENTO} TipoSimbolo;
 typedef enum TipoExpressao_e {E_NUMERICA, E_RELACIONAL} TipoExpressao;

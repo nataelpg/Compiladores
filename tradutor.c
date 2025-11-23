@@ -1,5 +1,6 @@
 #include "tradutor.h"
 #include "semantica.h"
+#include "tabela_simbolos.h"
 
 void addCabecalho(FILE *file) {
     fprintf(file, "declare i32 @printf(ptr noundef, ...)\n");
@@ -17,7 +18,7 @@ void addRead(FILE *file, lista_termos_t *lista_termos) {
         return;
     
     termo_t * termo = lista_termos->termo;
-    printf("Adicionando read, termo %d\n", termo->tmp);
+    if(PRINT == 1) printf("Adicionando read, termo %d\n", termo->tmp);
 
     if(termo->simbolo->escopo == 0) {
         if(termo->simbolo->tipoValor == T_INTEIRO)
@@ -38,7 +39,7 @@ void addWrite(FILE *file, lista_termos_t *lista_termos, int *t_counter) {
     
     termo_t * termo = lista_termos->termo;
 
-    printf("Adicionando write, termo %d\n", termo->tmp);
+    if(PRINT == 1) printf("Adicionando write, termo %d\n", termo->tmp);
     if(termo->simbolo && termo->simbolo->escopo == 0) {
         if(termo->simbolo->tipoValor == T_INTEIRO)
             fprintf(file, "call i32 (ptr, ...) @printf(ptr @write_int, i32 %%tmp%d)\n", termo->tmp);
@@ -64,7 +65,7 @@ void addWrite(FILE *file, lista_termos_t *lista_termos, int *t_counter) {
 }
 
 void addVar(FILE *file, lista_simbolos_t *lista, int escopo) {
-    printf("Adicionando variáveis... \n");
+    if(PRINT == 1) printf("Adicionando variáveis... \n");
     lista_simbolos_t * aux = lista;
     if(escopo > 0) {
         while(aux) {
@@ -91,7 +92,7 @@ void addVar(FILE *file, lista_simbolos_t *lista, int escopo) {
 }
 
 void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela){
-    printf("Adicionando funcao... \n");
+    if(PRINT == 1) printf("Adicionando funcao... \n");
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "define i32 @%s (", simbolo->nome);
     } else if (simbolo->tipoValor == T_REAL) {
@@ -107,7 +108,7 @@ void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela){
 }
 
 void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
-    printf("Adicionando funcao... \n");
+    if(PRINT == 1) printf("Adicionando funcao... \n");
     lista_args_t* aux = simbolo->lista_argumentos;
     while(aux) {
         if(aux->tipoValor == T_INTEIRO) {
@@ -124,7 +125,7 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
 }
 
 termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos, int *t_counter, int yylineno) {
-    printf("Adicionando chamada de funcao\n");
+    if(PRINT == 1) printf("Adicionando chamada de funcao\n");
 
     verifica_num_args(lista_termos, simbolo, file, yylineno);
     verifica_tipo_args(lista_termos, simbolo, file, yylineno);
@@ -147,9 +148,9 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
     if(lista_termos != NULL && lista_termos->termo != NULL) {
         lista_termos_t *aux = lista_termos;
         while(aux) {
-            printf("entrou no while da lista de termos\n");
+            if(PRINT == 1) printf("entrou no while da lista de termos\n");
             termo_t *termo = aux->termo;
-            printf("\n");
+            if(PRINT == 1) printf("\n");
             if(termo->tipoValor == T_INTEIRO) {
                 if (termo->string == NULL) {
                     fprintf(file, "i32 %%tmp%d", termo->tmp);
@@ -181,7 +182,7 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
 }
 
 void store_local(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
-    printf("store_local\n");
+    if(PRINT == 1) printf("store_local\n");
     espaco(file, escopo);
     if (expressao->string == NULL) {
         if (expressao->tipoValor == T_INTEIRO) {
@@ -199,7 +200,7 @@ void store_local(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *
 }
 
 void store_global(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
-    printf("store_global\n");
+    if(PRINT == 1) printf("store_global\n");
     espaco(file, escopo);
     if (expressao->string == NULL) {
         if (expressao->tipoValor == T_INTEIRO) {
@@ -217,10 +218,10 @@ void store_global(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t 
 }
 
 void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo, int yylineno) {
-    printf("Adicionando atribuição\n");
+    if(PRINT == 1) printf("Adicionando atribuição\n");
 
     if(expressao == NULL) {
-        printf("-- Expressao nula na atribuicao\n");
+        if(PRINT == 1) printf("-- Expressao nula na atribuicao\n");
         return;
     }
 
@@ -236,7 +237,7 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
 }
 
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno) {    
-    printf("Adicionando operação de soma\n");
+    if(PRINT == 1) printf("Adicionando operação de soma\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
 
@@ -319,14 +320,14 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
     imprimeTermoOperacao(file, termo1, 1);
     imprimeTermoOperacao(file, termo2, 2);
     fprintf(file, "\n\n", NULL);
-    printf("Resultado da soma está em %%tmp%d\n", resultado->tmp);
+    if(PRINT == 1) printf("Resultado da soma está em %%tmp%d\n", resultado->tmp);
     resultado->stored = 1;
     return resultado;
 }
 
 termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno) {
     
-    printf("Adicionando operação relacional\n");
+    if(PRINT == 1) printf("Adicionando operação relacional\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
     // Se for variável global, precisa carregar o valor primeiro
@@ -388,7 +389,7 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
     imprimeTermoOperacao(file, termo2, 2);
 
     fprintf(file, "\n\n", NULL);
-    printf("Resultado da operação booleana está em %%tmp%d\n", resultado->tmp);
+    if(PRINT == 1) printf("Resultado da operação booleana está em %%tmp%d\n", resultado->tmp);
     resultado->stored = 1;
     return resultado;
 }
@@ -406,7 +407,7 @@ void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
 }
 
 termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
-    printf("Adicionando load de valor\n");
+    if(PRINT == 1) printf("Adicionando load de valor\n");
         
     if(termo->simbolo == NULL) {
         return termo;
@@ -444,16 +445,16 @@ termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
 
 void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *expressao) {
     if(variavel == NULL || expressao == NULL) {
-        printf("Variavel ou expressao nula na atualizacao da tabela\n");
+        if(PRINT == 1) printf("Variavel ou expressao nula na atualizacao da tabela\n");
         return;
     }
-    printf("Atualizando valor da tabela para %s\n", variavel->nome);
+    if(PRINT == 1) printf("Atualizando valor da tabela para %s\n", variavel->nome);
 
     simbolo_t *funcao = buscar_simbolo(variavel->nome, tabela, variavel->escopo-1);
     char buffer[64];
     sprintf(buffer, "%%tmp%d", expressao->tmp);
     if(funcao != NULL) {
-        printf("Atualizando valor de retorno da funcao %s\n", funcao->nome);
+        if(PRINT == 1) printf("Atualizando valor de retorno da funcao %s\n", funcao->nome);
         funcao->valor = strdup(buffer);
         funcao->termo = expressao;
         expressao->simbolo = funcao;
@@ -461,7 +462,7 @@ void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *exp
         variavel->termo = expressao;
         variavel->valor = strdup(buffer);
     } else {
-        printf("Atualizando valor da variavel %s  com o valor %s\n", variavel->nome, buffer);
+        if(PRINT == 1) printf("Atualizando valor da variavel %s  com o valor %s\n", variavel->nome, buffer);
         variavel->valor = strdup(buffer);
         variavel->termo = expressao;
         expressao->simbolo = variavel;
@@ -469,7 +470,7 @@ void atualiza_valor_tabela(simbolo_t **tabela, simbolo_t *variavel, termo_t *exp
 }
 
 termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_counter) {
-    printf("Convertendo inteiro para real\n");
+    if(PRINT == 1) printf("Convertendo inteiro para real\n");
 
     termo_t *termo_real = malloc(sizeof(termo_t));
     termo_real->tipoValor = T_REAL;
@@ -499,7 +500,7 @@ termo_t *convert_int_to_real(FILE *file, termo_t *termo_int, int escopo, int *t_
 }
 
 termo_t *convert_real_to_int(FILE *file, termo_t *termo_double, int escopo, int *t_counter) {
-    printf("Convertendo real para inteiro\n");
+    if(PRINT == 1) printf("Convertendo real para inteiro\n");
 
     termo_t *termo_int = malloc(sizeof(termo_t));
     termo_int->tipoValor = T_INTEIRO;
@@ -529,13 +530,13 @@ termo_t *convert_real_to_int(FILE *file, termo_t *termo_double, int escopo, int 
 }
 
 void addMain(FILE *file) {
-    printf("------------ ENTROU NA MAIN ------------ \n");
+    if(PRINT == 1) printf("------------ ENTROU NA MAIN ------------ \n");
     fprintf(file, "define i32 @main() {\n", NULL);
     fprintf(file, "entry:\n");
 }
 
 void addBloco(FILE *file, int b_counter, TipoBloco tipoBloco) {
-    printf("Adiciona bloco\n");
+    if(PRINT == 1) printf("Adiciona bloco\n");
     if(tipoBloco == B_THEN)
         fprintf(file, "then%d:\n", b_counter);
     else if(tipoBloco == B_ELSE)
@@ -581,7 +582,7 @@ void addArgumentoFuncao(FILE *file, termo_t *termo) {
 }
 
 termo_t *addAtribuicaoFuncao(FILE *file, simbolo_t *simbolo, int *t_counter) {
-    printf("Adicionando atribuicao de funcao\n");
+    if(PRINT == 1) printf("Adicionando atribuicao de funcao\n");
     espaco(file, simbolo->escopo);
     termo_t *expressao = malloc(sizeof(termo_t));
     expressao->tmp = (*t_counter)++;

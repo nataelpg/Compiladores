@@ -34,11 +34,11 @@ simbolo_t *inserir_simbolo(simbolo_t *simbolo, simbolo_t **tabela) {
 }
 
 void imprimir_tabela(simbolo_t **tabela) {
-    printf("==================== TABELA DE SIMBOLOS ====================\n");
+    if(PRINT == 1) printf("==================== TABELA DE SIMBOLOS ====================\n");
     for (int i = 0; i < TABLE_SIZE; i++) {
         simbolo_t *atual = tabela[i];
         while (atual != NULL) {
-            printf("Nome: %s, TipoValor: %d, TipoSimbolo: %d, Escopo: %d\n", atual->nome, atual->tipoValor, atual->tipoSimbolo, atual->escopo);
+            if(PRINT == 1) printf("Nome: %s, TipoValor: %d, TipoSimbolo: %d, Escopo: %d\n", atual->nome, atual->tipoValor, atual->tipoSimbolo, atual->escopo);
             if(atual->lista_argumentos) {
                 imprime_lista_argumentos(atual->lista_argumentos);
             }
@@ -46,14 +46,14 @@ void imprimir_tabela(simbolo_t **tabela) {
         }
     }
 
-    printf("\n\n");
+    if(PRINT == 1) printf("\n\n");
 }
 
 lista_termos_t *insere_lista_termos(lista_termos_t* lista, termo_t * termo){
-    printf("Inserindo termo na lista de termos\n");
+    if(PRINT == 1) printf("Inserindo termo na lista de termos\n");
 
     if(lista == NULL || lista->termo == NULL){
-        printf("Criando nova lista de termos na insercao\n");
+        if(PRINT == 1) printf("Criando nova lista de termos na insercao\n");
         lista_termos_t * novo = malloc(sizeof(lista_termos_t));
         novo->termo = termo;
         novo->proximo = NULL;
@@ -194,7 +194,7 @@ void imprime_lista_argumentos(lista_args_t *lista) {
     lista_args_t *aux = lista;
     int count = 0;
     while(aux) {
-        printf("---- Arg %d, Tipo: %d, Nome: %s\n", count, aux->tipoValor, aux->nome);
+        if(PRINT == 1) printf("---- Arg %d, Tipo: %d, Nome: %s\n", count, aux->tipoValor, aux->nome);
         count++;
         aux = aux->proximo;
     }
