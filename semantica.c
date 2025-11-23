@@ -58,10 +58,10 @@ void verifica_num_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *f
 void verifica_tipo_atribuicao(FILE *file, int tipo_expressao, int tipo_variavel, simbolo_t *variavel, int yylineno) {
     if(tipo_variavel != tipo_expressao) {
         fprintf(stderr,
-            "\033[1;35mWarning:\033[0m tipo incompatível na atribuição para a variável %s (linha %d). "
+            "\033[1;31mErro:\033[0m tipo incompatível na atribuição para a variável %s (linha %d). "
             "Esperado: %s, Recebido: %s\n",
             variavel->nome, yylineno, tipo_to_string(tipo_variavel), tipo_to_string(tipo_expressao));
-
+        exit(1);
         return;
     }
 }
@@ -70,8 +70,9 @@ void verifica_tipo_op_num(FILE *file, int tipo1, int tipo2, int yylineno) {
     return;
     if(tipo1 != tipo2) {
         fprintf(stderr,
-            "\033[1;35mWarning:\033[0m tipos diferentes na operação numérica. "
+            "\033[1;31mErro:\033[0m tipos diferentes na operação numérica. "
             "Operação entre: %s e %s (linha %d)\n", tipo_to_string(tipo1), tipo_to_string(tipo2), yylineno);
+        exit(1);
         return;
     }
 }
@@ -80,6 +81,24 @@ void verifica_tipo_op_rel(FILE *file, int tipo1, int tipo2, int yylineno) {
     if(tipo1 != tipo2) {
         fprintf(stderr,
             "\033[1;35mWarning:\033[0m comparação entre %s e %s (linha %d)\n", tipo_to_string(tipo1), tipo_to_string(tipo2), yylineno);
+        return;
+    }
+}
+
+void verifica_mod_div(FILE *file, int tipo1, int tipo2, int yylineno) {
+    if(tipo1 != T_INTEIRO || tipo2 != T_INTEIRO) {
+        fprintf(stderr,
+            "\033[1;31mErro:\033[0m Operação 'mod' ou 'div' entre tipos não inteiros (linha %d)\n", yylineno);
+        exit(1);
+        return;
+    }
+}
+
+void verifica_divisao_real(FILE *file, int tipo1, int tipo2, int yylineno) {
+    if(tipo1 != T_REAL || tipo2 != T_REAL) {
+        fprintf(stderr,
+            "\033[1;31mErro:\033[0m Operação 'divisão' entre tipos não reais (linha %d)\n", yylineno);
+        exit(1);
         return;
     }
 }
