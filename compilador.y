@@ -81,7 +81,7 @@ LISTA_DE_IDENTIFICADORES: ID
                             { 
                                 simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
                                 if(simbolo) {
-                                    fprintf(stderr, "\033[1;35mWarning:\033[0m Identificador %s ja declarado no escopo %d (linha %d)\n", $1, escopo_atual, yylineno);
+                                    fprintf(stderr, "\033[1;35mWarning:\033[0m Váriavel %s ja declarada (linha %d)\n", $1, yylineno);
                                 }
                                 $$ = insere_lista_simbolos(NULL, novo_simbolo($1, T_VARIAVEL, escopo_atual)); 
                             }
@@ -367,10 +367,20 @@ FATOR: ID
     }
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
         {
+            // criar função erro_declaracao
             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
             if (!simbolo) {
                 fprintf(stderr, "\033[1;31mErro:\033[0m Funcao %s nao declarada (linha %d)\n", $1, yylineno);
                 exit(1);
+            }
+            //imprime lista de expressoes 
+            for (lista_termos_t *lt = $3; lt != NULL; lt = lt->proximo) {
+                if(PRINT){
+                    if (lt->termo->tipoExpressao == E_RELACIONAL){
+                        fprintf(stderr, "\033[1;31mErro:\033[0m Chamada de função inválida, expressão relacional identificada (linha %d)\n", yylineno);
+                        exit(1);
+                    } 
+                }
             }
             $$ = addChamadaFuncao(output, tabela, simbolo, $3, &t_counter, yylineno);
         } 

@@ -7,7 +7,7 @@ if [ -z "$1" ]; then
 fi
 
 PASTA="$1"
-LOG_DIR="$2"
+LOG_DIR="logs/validos"
 
 # Cria a pasta de logs se não existir
 mkdir -p "$LOG_DIR"
