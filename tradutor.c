@@ -40,6 +40,11 @@ void addWrite(FILE *file, lista_termos_t *lista_termos, int *t_counter) {
     termo_t * termo = lista_termos->termo;
 
     if(PRINT == 1) printf("Adicionando write, termo %d\n", termo->tmp);
+
+    if(termo->simbolo != NULL && termo->simbolo->escopo > 0) {
+        termo = load_valor(file, termo, termo->simbolo->escopo, t_counter);
+    }
+
     if(termo->simbolo && termo->simbolo->escopo == 0) {
         if(termo->simbolo->tipoValor == T_INTEIRO)
             fprintf(file, "call i32 (ptr, ...) @printf(ptr @write_int, i32 %%tmp%d)\n", termo->tmp);
@@ -245,6 +250,7 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
         store_local(file, expressao, tabela, variavel, escopo);
 
     variavel->stored = 1;
+    expressao->simbolo = variavel;
 }
 
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno) {    
@@ -426,6 +432,8 @@ void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
             fprintf(file, "%%result = load double, ptr %%retvar\n");
 
         fprintf(file, "ret i32 %%result\n");
+    } else {
+        fprintf(file, "ret void\n");
     }
     fprintf(file, "\n}\n", NULL);
 }
