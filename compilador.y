@@ -202,7 +202,7 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
             {   
                 atualiza_valor_tabela(tabela, $1, $3);
                 if($1->tipoSimbolo == T_VARIAVEL && $1->tipoVariavel != V_PARAMETRO) {
-                    store(output, $3, tabela, $1, escopo_atual, yylineno);
+                    store(output, $3, tabela, $1, escopo_atual, yylineno, &t_counter);
                 } else if($1->tipoSimbolo == T_FUNCAO) {
                     addRetornoFuncao(output, $3, $1, escopo_atual, &t_counter, yylineno);
                 }
@@ -287,6 +287,9 @@ LISTA_DE_EXPRESSOES: EXPRESSAO
                         }
 
                    | LISTA_DE_EXPRESSOES VIRGULA EXPRESSAO {
+                        termo_t *novo_termo = $3;
+                        if($3->simbolo != NULL)
+                            novo_termo = load_valor(output, $3, escopo_atual, &t_counter);
                         $$ = insere_lista_termos($1, $3);
                     }
                    ;

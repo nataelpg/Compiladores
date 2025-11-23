@@ -1,18 +1,6 @@
 validar se é referencia no argumento
 
 
-buscar_simbolo deve levar em consideração o escopo pra ver se existe uma variavel global
-
-cuidar de caso z := plus(1.4, y);
-Erro: número de argumentos incorreto na chamada da função plus. Esperado: 2, Recebido: 3, por que?
-
-
-
 TODO:
 
 remover loads apos read()
-
-corrigir tipo retorno atribuição função
-
-
-semantica geral

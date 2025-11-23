@@ -7,7 +7,7 @@
 #include <string.h>
 
 void addCabecalho(FILE *file);
-void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo, int yylineno);
+void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo, int yylineno, int *t_counter);
 termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno);
 void addFuncao(FILE *file, simbolo_t *simbolo, simbolo_t **tabela);
 void addFuncaoArgs(FILE *file, simbolo_t *simbolo);

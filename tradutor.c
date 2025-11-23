@@ -153,7 +153,6 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
     expressao->tipoValor = simbolo->tipoValor;
     if(simbolo->tipoSimbolo != T_PROCEDIMENTO)
         fprintf(file, "%%tmp%d = ", expressao->tmp);
-
     if(simbolo->tipoValor == T_INTEIRO) {
         fprintf(file, "call i32 @%s(", simbolo->nome);
     } else if(simbolo->tipoValor == T_REAL) {
@@ -177,21 +176,11 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
                     fprintf(file, "ptr %%%s", termo->simbolo->nome);
                 }
             } else if(termo->tipoValor == T_INTEIRO) {
-                if (termo->string == NULL) {
-                    fprintf(file, "i32 %%tmp%d", termo->tmp);
-                }else if(termo->simbolo != NULL) {
-                    fprintf(file, "i32 %%%s", termo->simbolo->nome);
-                } else {
-                    fprintf(file, "i32 %s", termo->string);
-                }
+                fprintf(file, "i32 ");
+                imprimeTermoOperacao(file, termo, 2, t_counter);
             } else if(termo->tipoValor == T_REAL) {
-                if(termo->string == NULL) {
-                    fprintf(file, "double %%tmp%d", termo->tmp);
-                } else if (termo->simbolo != NULL) {
-                    fprintf(file, "double %%%s", termo->simbolo->nome);
-                } else {
-                    fprintf(file, "double %s", termo->string);
-                }
+                fprintf(file, "double ");
+                imprimeTermoOperacao(file, termo, 2, t_counter);
             }
 
             aux =  aux->proximo;
@@ -249,7 +238,7 @@ void store_global(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t 
     }
 }
 
-void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo, int yylineno) {
+void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo, int yylineno, int *t_counter) {
     if(PRINT == 1) printf("Adicionando atribuição\n");
 
     if(expressao == NULL) {
@@ -259,6 +248,10 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
 
     if (expressao->tipoValor == T_INTEIRO || expressao->tipoValor == T_REAL) 
         verifica_tipo_atribuicao(file, expressao->tipoValor, variavel->tipoValor, variavel, yylineno);
+    
+    if(expressao->simbolo != NULL && expressao->simbolo->tipoVariavel != V_PARAMETRO) {
+        expressao = load_valor(file, expressao, expressao->simbolo->escopo, t_counter);
+    }
 
     if(variavel->escopo == 0)
         store_global(file, expressao, tabela, variavel, escopo);
@@ -456,7 +449,7 @@ void fimFuncao(FILE *file, simbolo_t *simbolo, int escopo) {
 }
 
 termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
-    if(PRINT == 1) printf("Adicionando load de valor\n");
+    if(PRINT == 1) printf("Adicionando load de valor TMP %d\n", termo->tmp);
         
     if(termo->simbolo == NULL || termo->simbolo->tipoSimbolo == T_FUNCAO) {
         return termo;
