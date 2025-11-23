@@ -200,7 +200,13 @@ termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, li
 void store_local(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
     if(PRINT == 1) printf("store_local\n");
     espaco(file, escopo);
-    if (expressao->string == NULL) {
+    if(expressao->simbolo != NULL && expressao->simbolo->tipoSimbolo == T_VARIAVEL && expressao->simbolo->tipoVariavel == V_PARAMETRO && expressao->simbolo->alterado == 0) {
+        if (expressao->tipoValor == T_INTEIRO) {
+            fprintf(file, "store i32 %%%s, i32* %%%s\n", expressao->simbolo->nome, variavel->nome);
+        } else if (expressao->tipoValor == T_REAL) {
+            fprintf(file, "store double %%%s, double* %%%s\n", expressao->simbolo->nome, variavel->nome);
+        }
+    } else if (expressao->string == NULL) {
         if (expressao->tipoValor == T_INTEIRO) {
             fprintf(file, "store i32 %%tmp%d, i32* %%%s\n", expressao->tmp, variavel->nome);
         } else if (expressao->tipoValor == T_REAL) {
@@ -273,10 +279,10 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
 
 
     // Se for variável global, precisa carregar o valor primeiro
-    if(termo1->simbolo != NULL && termo1->simbolo->escopo == 0) {
+    if(termo1->simbolo != NULL && termo1->simbolo->tipoSimbolo == T_VARIAVEL && termo1->simbolo->tipoVariavel != V_PARAMETRO) {
         termo1 = load_valor(file, termo1, escopo, t_counter);
     }
-    if(termo2->simbolo != NULL && termo2->simbolo->escopo == 0) {
+    if(termo2->simbolo != NULL && termo2->simbolo->tipoSimbolo == T_VARIAVEL && termo2->simbolo->tipoVariavel != V_PARAMETRO) {
         termo2 = load_valor(file, termo2, escopo, t_counter);
     }
 
@@ -346,8 +352,8 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
 
 
     // Adiciona os operandos
-    imprimeTermoOperacao(file, termo1, 1);
-    imprimeTermoOperacao(file, termo2, 2);
+    imprimeTermoOperacao(file, termo1, 1, t_counter);
+    imprimeTermoOperacao(file, termo2, 2, t_counter);
     fprintf(file, "\n\n", NULL);
     if(PRINT == 1) printf("Resultado da soma está em %%tmp%d\n", resultado->tmp);
     resultado->stored = 1;
@@ -359,11 +365,12 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
     if(PRINT == 1) printf("Adicionando operação relacional\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
-    // Se for variável global, precisa carregar o valor primeiro
-    if(termo1->simbolo && termo1->simbolo->escopo == 0)
+    if(termo1->simbolo != NULL && termo1->simbolo->tipoSimbolo == T_VARIAVEL && termo1->simbolo->tipoVariavel != V_PARAMETRO) {
         termo1 = load_valor(file, termo1, escopo, t_counter);
-    if(termo2->simbolo && termo2->simbolo->escopo == 0)
+    }
+    if(termo2->simbolo != NULL && termo2->simbolo->tipoSimbolo == T_VARIAVEL && termo2->simbolo->tipoVariavel != V_PARAMETRO) {
         termo2 = load_valor(file, termo2, escopo, t_counter);
+    }
 
     verifica_tipo_op_rel(file, termo1->tipoValor, termo2->tipoValor, yylineno);
     if(operacaoReal) {
@@ -414,8 +421,8 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
     }
 
     // Adiciona os operandos
-    imprimeTermoOperacao(file, termo1, 1);
-    imprimeTermoOperacao(file, termo2, 2);
+    imprimeTermoOperacao(file, termo1, 1, t_counter);
+    imprimeTermoOperacao(file, termo2, 2, t_counter);
 
     fprintf(file, "\n\n", NULL);
     if(PRINT == 1) printf("Resultado da operação booleana está em %%tmp%d\n", resultado->tmp);
@@ -450,6 +457,7 @@ termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
     novo_termo->tmp = (*t_counter)++;
     novo_termo->simbolo = termo->simbolo;
     termo->simbolo->termo = novo_termo;
+
 
     espaco(file, escopo);
 
@@ -624,12 +632,16 @@ void addRetornoFuncao(FILE *file, termo_t *termo, simbolo_t *simbolo, int escopo
         return;
     }
 
+    if(termo->simbolo != NULL && termo->simbolo->tipoVariavel != V_PARAMETRO) {
+        termo = load_valor(file, termo, termo->simbolo->escopo, t_counter);
+    }
+
     if(simbolo->tipoValor == T_INTEIRO)
         fprintf(file, "store i32 ");
     else if(simbolo->tipoValor == T_REAL)
         fprintf(file, "store double ");
     
-    imprimeTermoOperacao(file, termo, 1);
+    imprimeTermoOperacao(file, termo, 1, t_counter);
     fprintf(file, " ptr %%retvar\n");
 
 }
@@ -642,7 +654,9 @@ void espaco(FILE *file, int escopo) {
     }
 }
 
-void imprimeTermoOperacao(FILE *file, termo_t *termo, int pos) {
+void imprimeTermoOperacao(FILE *file, termo_t *termo, int pos, int *t_counter) {
+    if(PRINT == 1) printf("Imprimindo termo na operacao\n");
+
     if (pos == 1) {
         if(termo->simbolo != NULL && termo->simbolo->tipoVariavel == V_PARAMETRO && termo->simbolo->alterado == 0) {
             fprintf(file, "%%%s,", termo->simbolo->nome);
