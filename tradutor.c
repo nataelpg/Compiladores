@@ -123,11 +123,11 @@ void addFuncaoArgs(FILE *file, simbolo_t *simbolo){
     }
 }
 
-termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos, int *t_counter) {
+termo_t *addChamadaFuncao(FILE *file, simbolo_t **tabela, simbolo_t *simbolo, lista_termos_t *lista_termos, int *t_counter, int yylineno) {
     printf("Adicionando chamada de funcao\n");
 
-    verifica_num_args(lista_termos, simbolo, file);
-    verifica_tipo_args(lista_termos, simbolo, file);
+    verifica_num_args(lista_termos, simbolo, file, yylineno);
+    verifica_tipo_args(lista_termos, simbolo, file, yylineno);
 
     termo_t *expressao = malloc(sizeof(termo_t));
     expressao->tmp = (*t_counter)++;
@@ -216,7 +216,7 @@ void store_global(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t 
     }
 }
 
-void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo) {
+void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variavel, int escopo, int yylineno) {
     printf("Adicionando atribuição\n");
 
     if(expressao == NULL) {
@@ -225,7 +225,7 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
     }
 
     if (expressao->tipoValor == T_INTEIRO || expressao->tipoValor == T_REAL) 
-        verifica_tipo_atribuicao(file, expressao->tipoValor, variavel->tipoValor, variavel);
+        verifica_tipo_atribuicao(file, expressao->tipoValor, variavel->tipoValor, variavel, yylineno);
 
     if(variavel->escopo == 0)
         store_global(file, expressao, tabela, variavel, escopo);
@@ -233,7 +233,7 @@ void store(FILE *file, termo_t *expressao, simbolo_t **tabela, simbolo_t *variav
         store_local(file, expressao, tabela, variavel, escopo);
 }
 
-termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao) {    
+termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno) {    
     printf("Adicionando operação de soma\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
 
@@ -246,7 +246,7 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
         termo2 = load_valor(file, termo2, escopo, t_counter);
     }
 
-    verifica_tipo_op_num(file, termo1->tipoValor, termo2->tipoValor);
+    verifica_tipo_op_num(file, termo1->tipoValor, termo2->tipoValor, yylineno);
 
     if(tipoOperacao == OP_DIVISAO || tipoOperacao == OP_DIV) {
         // Converte para double se for divisão
@@ -322,7 +322,7 @@ termo_t *operacao_numerica(FILE *file, termo_t *termo1, termo_t *termo2, int esc
     return resultado;
 }
 
-termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao) {
+termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int escopo, int *t_counter, TipoOperacao tipoOperacao, int yylineno) {
     
     printf("Adicionando operação relacional\n");
     int operacaoReal = termo1->tipoValor == T_REAL || termo2->tipoValor == T_REAL;
@@ -333,7 +333,7 @@ termo_t *operacao_relacional(FILE *file, termo_t *termo1, termo_t *termo2, int e
     if(termo2->simbolo && termo2->simbolo->escopo == 0)
         termo2 = load_valor(file, termo2, escopo, t_counter);
 
-    verifica_tipo_op_rel(file, termo1->tipoValor, termo2->tipoValor);
+    verifica_tipo_op_rel(file, termo1->tipoValor, termo2->tipoValor, yylineno);
     if(operacaoReal) {
         // Converte para double
         if(termo1->tipoValor == T_INTEIRO)

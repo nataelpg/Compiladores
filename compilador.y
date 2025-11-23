@@ -191,7 +191,7 @@ ENUNCIADO: VARIAVEL OPERADOR_ATRIBUICAO EXPRESSAO
             {   
                 atualiza_valor_tabela(tabela, $1, $3);
                 if($1->tipoSimbolo == T_VARIAVEL && $1->tipoVariavel != V_PARAMETRO) {
-                    store(output, $3, tabela, $1, escopo_atual);
+                    store(output, $3, tabela, $1, escopo_atual, yylineno);
                 }
                 $1->alterado = 1;
             }
@@ -241,6 +241,10 @@ VARIAVEL: ID
             simbolo_t *simbolo = buscar_simbolo($1, tabela, escopo_atual);
             if(!simbolo) {
                 simbolo = buscar_simbolo($1, tabela, 0);
+                if (!simbolo) {
+                    fprintf(stderr, "\033[1;31mErro:\033[0m Variavel %s nao declarada (linha %d)\n", $1, yylineno);
+                    exit(1);
+                }
                 $$ = simbolo;
             }
             $$ = simbolo;
@@ -253,7 +257,7 @@ CHAMADA_DE_PROCEDIMENTO: ID
                         
                         if(strcmp($1, "write") != 0 && strcmp($1, "read") != 0) {
                             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
-                            addChamadaFuncao(output, tabela, simbolo, $3, &t_counter);
+                            addChamadaFuncao(output, tabela, simbolo, $3, &t_counter, yylineno);
                         } else {
                             if(strcmp($1, "read") == 0) {
                                 addRead(output, $3);
@@ -280,7 +284,7 @@ LISTA_DE_EXPRESSOES: EXPRESSAO
 EXPRESSAO: EXPRESSAO_SIMPLES { $$ = $1; }
          | EXPRESSAO_SIMPLES OPERADOR_RELACIONAL EXPRESSAO_SIMPLES
             {
-                termo_t *res = operacao_relacional(output, $1, $3, escopo_atual, &t_counter, $2); 
+                termo_t *res = operacao_relacional(output, $1, $3, escopo_atual, &t_counter, $2, yylineno); 
                 $$ = res; 
             }
          ;
@@ -295,7 +299,7 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
                             zero->tmp = t_counter++;
                             espaco(output, escopo_atual);
                             fprintf(output, "; convertendo para negativo\n", NULL);
-                            termo_t *res = operacao_numerica(output, zero, $2, escopo_atual, &t_counter, OP_SUBTRACAO);
+                            termo_t *res = operacao_numerica(output, zero, $2, escopo_atual, &t_counter, OP_SUBTRACAO, yylineno);
                             $$ = res; 
                         } else {
                             $$ = $2;
@@ -303,17 +307,17 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
                     }
                  | EXPRESSAO_SIMPLES MAIS EXPRESSAO_SIMPLES 
                  { 
-                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_SOMA); 
+                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_SOMA, yylineno); 
                     $$ = res; 
                 }
                  | EXPRESSAO_SIMPLES MENOS EXPRESSAO_SIMPLES
                  {
-                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_SUBTRACAO); 
+                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_SUBTRACAO, yylineno); 
                     $$ = res; 
                  }
                  | EXPRESSAO_SIMPLES OR EXPRESSAO_SIMPLES
                  {
-                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_OR); 
+                    termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, OP_OR, yylineno); 
                     $$ = res; 
                  }
                  ;
@@ -321,7 +325,7 @@ EXPRESSAO_SIMPLES: TERMO { $$ = $1; }
 TERMO: FATOR { $$ = $1; }
      | TERMO OPERADOR_MULTIPLICATIVO FATOR
         {
-            termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, $2); 
+            termo_t *res = operacao_numerica(output, $1, $3, escopo_atual, &t_counter, $2, yylineno); 
             $$ = res;    
         }
      ;
@@ -333,6 +337,11 @@ FATOR: ID
         simbolo = buscar_simbolo($1, tabela, escopo_atual);
         if(!simbolo)
             simbolo = buscar_simbolo($1, tabela, 0);
+        
+        if (!simbolo) {
+            fprintf(stderr, "\033[1;31mErro:\033[0m Variavel %s nao declarada (linha %d)\n", $1, yylineno);
+            exit(1);
+        }
 
         if (simbolo != NULL && simbolo->termo != NULL) {
             termo = simbolo->termo;
@@ -348,7 +357,11 @@ FATOR: ID
      | ID ABRE_PARENTESES LISTA_DE_EXPRESSOES FECHA_PARENTESES 
         {
             simbolo_t *simbolo = buscar_simbolo($1, tabela, 0);
-            $$ = addChamadaFuncao(output, tabela, simbolo, $3, &t_counter);
+            if (!simbolo) {
+                fprintf(stderr, "\033[1;31mErro:\033[0m Funcao %s nao declarada (linha %d)\n", $1, yylineno);
+                exit(1);
+            }
+            $$ = addChamadaFuncao(output, tabela, simbolo, $3, &t_counter, yylineno);
         } 
      | NUM 
      {

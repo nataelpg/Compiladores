@@ -8,16 +8,16 @@ const char* tipo_to_string(int tipo) {
     }
 }
 
-void verifica_tipo_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *file){
+void verifica_tipo_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *file, int yylineno){
     lista_args_t *verifica_la = simbolo->lista_argumentos;
     lista_termos_t *verifica_lt = lista_termos;
 
     while(verifica_la && verifica_lt) {
         if(verifica_la->tipoValor != verifica_lt->termo->tipoValor) {
             fprintf(stderr,
-                "\033[1;31mErro:\033[0m tipo de argumento incorreto na chamada da função %s. "
+                "\033[1;31mErro:\033[0m tipo de argumento incorreto na chamada da função %s (linha %d). "
                 "Esperado: %s, Recebido: %s\n",
-                simbolo->nome, tipo_to_string(verifica_la->tipoValor), tipo_to_string(verifica_lt->termo->tipoValor));
+                simbolo->nome, yylineno, tipo_to_string(verifica_la->tipoValor), tipo_to_string(verifica_lt->termo->tipoValor));
 
             exit(1);
             return;
@@ -27,7 +27,7 @@ void verifica_tipo_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *
     }
 }
 
-void verifica_num_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *file){
+void verifica_num_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *file, int yylineno){
     int num_args = 0;
     lista_termos_t *aux_num = lista_termos;
 
@@ -38,39 +38,39 @@ void verifica_num_args(lista_termos_t *lista_termos, simbolo_t *simbolo, FILE *f
     
     if(simbolo->lista_argumentos->num_args != num_args) {
         fprintf(stderr,
-            "\033[1;31mErro:\033[0m número de argumentos incorreto na chamada da função %s. "
+            "\033[1;31mErro:\033[0m número de argumentos incorreto na chamada da função %s (linha %d). "
             "Esperado: %d, Recebido: %d\n",
-            simbolo->nome, simbolo->lista_argumentos->num_args, num_args);
+            simbolo->nome, yylineno, simbolo->lista_argumentos->num_args, num_args);
 
         exit(1);
         return;
     }
 }
 
-void verifica_tipo_atribuicao(FILE *file, int tipo_expressao, int tipo_variavel, simbolo_t *variavel) {
+void verifica_tipo_atribuicao(FILE *file, int tipo_expressao, int tipo_variavel, simbolo_t *variavel, int yylineno) {
     if(tipo_variavel != tipo_expressao) {
         fprintf(stderr,
-            "\033[1;35mWarning:\033[0m tipo incompatível na atribuição para a variável %s. "
+            "\033[1;35mWarning:\033[0m tipo incompatível na atribuição para a variável %s (linha %d). "
             "Esperado: %s, Recebido: %s\n",
-            variavel->nome, tipo_to_string(tipo_variavel), tipo_to_string(tipo_expressao));
+            variavel->nome, yylineno, tipo_to_string(tipo_variavel), tipo_to_string(tipo_expressao));
 
         return;
     }
 }
 
-void verifica_tipo_op_num(FILE *file, int tipo1, int tipo2) {
+void verifica_tipo_op_num(FILE *file, int tipo1, int tipo2, int yylineno) {
     if(tipo1 != tipo2) {
         fprintf(stderr,
             "\033[1;35mWarning:\033[0m tipos diferentes na operação numérica. "
-            "Operação entre: %s e %s\n", tipo_to_string(tipo1), tipo_to_string(tipo2));
+            "Operação entre: %s e %s (linha %d)\n", tipo_to_string(tipo1), tipo_to_string(tipo2), yylineno);
         return;
     }
 }
 
-void verifica_tipo_op_rel(FILE *file, int tipo1, int tipo2) {
+void verifica_tipo_op_rel(FILE *file, int tipo1, int tipo2, int yylineno) {
     if(tipo1 != tipo2) {
         fprintf(stderr,
-            "\033[1;35mWarning:\033[0m comparação entre %s e %s\n", tipo_to_string(tipo1), tipo_to_string(tipo2));
+            "\033[1;35mWarning:\033[0m comparação entre %s e %s (linha %d)\n", tipo_to_string(tipo1), tipo_to_string(tipo2), yylineno);
         return;
     }
 }
