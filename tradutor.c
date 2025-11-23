@@ -461,17 +461,19 @@ termo_t *load_valor(FILE *file, termo_t *termo, int escopo, int *t_counter) {
 
     espaco(file, escopo);
 
-    if(termo->simbolo->escopo > 0) {
-        if (termo->tipoValor == T_INTEIRO) {
-            fprintf(file, "%%tmp%d = load i32, i32* %%%s\n", novo_termo->tmp, termo->simbolo->nome);
-        } else if (termo->tipoValor == T_REAL) {
-            fprintf(file, "%%tmp%d = load double, double* %%%s\n", novo_termo->tmp, termo->simbolo->nome);
-        }
-    } else {
-        if (termo->tipoValor == T_INTEIRO) {
-            fprintf(file, "%%tmp%d = load i32, i32* @%s\n", novo_termo->tmp, termo->simbolo->nome);
-        } else if (termo->tipoValor == T_REAL) {
-            fprintf(file, "%%tmp%d = load double, double* @%s\n", novo_termo->tmp, termo->simbolo->nome);
+    if (termo->simbolo->tipoVariavel != V_PARAMETRO) {
+        if(termo->simbolo->escopo > 0) {
+            if (termo->tipoValor == T_INTEIRO) {
+                fprintf(file, "%%tmp%d = load i32, i32* %%%s\n", novo_termo->tmp, termo->simbolo->nome);
+            } else if (termo->tipoValor == T_REAL) {
+                fprintf(file, "%%tmp%d = load double, double* %%%s\n", novo_termo->tmp, termo->simbolo->nome);
+            }
+        } else {
+            if (termo->tipoValor == T_INTEIRO) {
+                fprintf(file, "%%tmp%d = load i32, i32* @%s\n", novo_termo->tmp, termo->simbolo->nome);
+            } else if (termo->tipoValor == T_REAL) {
+                fprintf(file, "%%tmp%d = load double, double* @%s\n", novo_termo->tmp, termo->simbolo->nome);
+            }
         }
     }
 
